@@ -35,7 +35,8 @@ async function main() {
   const esimdataSlugs = PROVIDERS.flatMap((p) => (p.source.kind === "esimdata" ? [p.source.slug] : []));
   // eSIMAdvice: cross-check/fallback for esimdata providers that have a slug there, plus its own providers.
   const esimadviceSlugs = PROVIDERS.flatMap((p) =>
-    p.source.kind === "esimadvice" ? [p.source.slug] : p.source.kind === "esimdata" && p.source.esimadviceSlug ? [p.source.esimadviceSlug] : [],
+    p.source.kind === "esimadvice" ? [p.source.slug] :
+    (p.source.kind === "esimdata" || p.source.kind === "page") && p.source.esimadviceSlug ? [p.source.esimadviceSlug] : [],
   );
 
   let freshness: FreshnessMap = {};

@@ -14,7 +14,7 @@
 export type PriceSourceKind =
   | { kind: "esimdata"; slug: string; esimadviceSlug?: string; esimadviceRole?: "cross-check" | "fallback" }
   | { kind: "esimadvice"; slug: string }
-  | { kind: "page"; adapter: "esimio" | "blueesim" | "simoptions" | "esimdubai" }
+  | { kind: "page"; adapter: "esimio" | "blueesim" | "simoptions" | "esimdubai" | "breeze"; esimadviceSlug?: string }
   | { kind: "investigate"; note: string }
   | { kind: "link-only"; note: string };
 
@@ -46,9 +46,10 @@ export const PROVIDERS: ProviderSeed[] = [
   { slug: "ubigi", name: "Ubigi", site: "https://cellulardata.ubigi.com/esim-all-destinations/",
     source: { kind: "esimdata", slug: "ubigi", esimadviceSlug: "ubigi", esimadviceRole: "cross-check" },
     countryUrlTemplate: null, templateVerified: false },
+  // esimdata lists Breeze in AUD; a US visitor sees USD on breezesim.com, so we read Breeze's own page.
   { slug: "breeze", name: "Breeze", site: "https://breezesim.com/",
-    source: { kind: "esimdata", slug: "breeze", esimadviceSlug: "breeze", esimadviceRole: "cross-check" },
-    countryUrlTemplate: "https://breezesim.com/products/esim-{slug}", templateVerified: false },
+    source: { kind: "page", adapter: "breeze", esimadviceSlug: "breeze" },
+    countryUrlTemplate: "https://breezesim.com/products/esim-{breeze}", templateVerified: true },
   // eSIMAdvice copies of these two were 49–168 days old: esimdata only.
   { slug: "roamless", name: "Roamless", site: "https://roamless.com/",
     source: { kind: "esimdata", slug: "roamless" }, countryUrlTemplate: "https://roamless.com/esim/{longname}-esim", templateVerified: false },
@@ -74,7 +75,8 @@ export const PROVIDERS: ProviderSeed[] = [
     source: { kind: "page", adapter: "blueesim" },
     countryUrlTemplate: "https://blue-esim.com/en/{blueesim}", templateVerified: true },
   { slug: "simoptions", name: "SimOptions", site: "https://www.simoptions.com/esim-europe/",
-    source: { kind: "page", adapter: "simoptions" },
+    // The page adapter exists (adapters/pages/simoptions.ts) but automated reads get a Cloudflare challenge.
+    source: { kind: "link-only", note: "Automated reads get a bot-protection challenge; not bypassed." },
     countryUrlTemplate: "https://www.simoptions.com/esim-{simoptions}/", templateVerified: false },
   { slug: "esimdubai", name: "eSIM Dubai", site: "https://esimdubai.net/product/esim-uae-fixed-data/",
     source: { kind: "page", adapter: "esimdubai" }, countriesServed: ["AE"],
@@ -84,7 +86,9 @@ export const PROVIDERS: ProviderSeed[] = [
     source: { kind: "investigate", note: "/store renders plans with JavaScript from the site's own backend; no public data endpoint." },
     countryUrlTemplate: null, templateVerified: false },
   { slug: "monty", name: "Monty eSIM", site: "https://www.montyesim.com/shop-plans",
-    source: { kind: "investigate", note: "/esim/{country} has no prices in the HTML; loaded client-side." },
+    // Prices exist only after the page's JavaScript runs. A browser-based adapter is possible
+    // later (scheduled Playwright job); until then, link only.
+    source: { kind: "link-only", note: "Prices are drawn in the browser only; no server-side data. Link only for now." },
     countryUrlTemplate: "https://www.montyesim.com/esim/{slug}", templateVerified: false },
 
   { slug: "tripcom", name: "Trip.com", site: "https://us.trip.com/sale/w/10229/esim.html?locale=en-US&curr=USD",

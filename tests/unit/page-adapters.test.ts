@@ -68,6 +68,13 @@ describe("Blue eSIM (EUR)", () => {
     const r2 = parseBlueesimPage(src, "https://blue-esim.com/en/japan", "JP", T);
     expect(r2.plans.find((p) => p.amountMinor === 249)).toBeUndefined();
   });
+  it("gives the USD a US visitor sees when Blue's conversion was read, keeping the EUR in raw", () => {
+    const conv = { rate: "1.17", scriptUrl: "https://blue-esim.com/x.js" };
+    const u = parseBlueesimPage(html("blueesim-japan.html"), "https://blue-esim.com/en/japan", "JP", T, conv);
+    const p = u.plans.find((x) => x.dataMb === 1024 && x.validityDays === 7)!;
+    expect(p).toMatchObject({ currency: "USD", amountMinor: 289 });
+    expect(p.raw).toMatchObject({ eurMinor: 249, rate: "1.17" });
+  });
 });
 
 describe("SimOptions", () => {

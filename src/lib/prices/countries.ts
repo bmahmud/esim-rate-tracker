@@ -13,6 +13,8 @@ export type CountryRef = {
     esimio?: string;
     blueesim?: string;
     simoptions?: string;
+    /** breezesim.com/products/esim-{breeze} (confirmed HTTP 200 for all six). */
+    breeze?: string;
     /** Generic lowercase-hyphen name, used for candidate templates on other sites. */
     generic: string;
     /** Long form some sites use ("united-states-of-america"); defaults to generic. */
@@ -23,27 +25,27 @@ export type CountryRef = {
 export const PHASE1_COUNTRIES: CountryRef[] = [
   {
     code: "JP", name: "Japan", aliases: [], esimdata: "JP", esimadvice: "japan",
-    slugs: { esimio: "japan", blueesim: "japan", simoptions: "japan", generic: "japan" },
+    slugs: { esimio: "japan", blueesim: "japan", simoptions: "japan", breeze: "japan", generic: "japan" },
   },
   {
     code: "TR", name: "Turkey", aliases: ["Türkiye", "Turkiye"], esimdata: "TR", esimadvice: "turkey",
-    slugs: { esimio: "turkey", blueesim: "turkey", simoptions: "turkey", generic: "turkey" },
+    slugs: { esimio: "turkey", blueesim: "turkey", simoptions: "turkey", breeze: "turkey", generic: "turkey" },
   },
   {
     code: "SA", name: "Saudi Arabia", aliases: ["KSA"], esimdata: "SA", esimadvice: "saudi-arabia",
-    slugs: { esimio: "saudi-arabia", blueesim: "saudi-arabia", simoptions: "saudi-arabia", generic: "saudi-arabia" },
+    slugs: { esimio: "saudi-arabia", blueesim: "saudi-arabia", simoptions: "saudi-arabia", breeze: "saudi-arabia", generic: "saudi-arabia" },
   },
   {
     code: "AE", name: "United Arab Emirates", aliases: ["UAE", "Dubai"], esimdata: "AE", esimadvice: "united-arab-emirates",
-    slugs: { esimio: "united-arab-emirates", blueesim: "united-arab-emirates", simoptions: "united-arab-emirates", generic: "united-arab-emirates" },
+    slugs: { esimio: "united-arab-emirates", blueesim: "united-arab-emirates", simoptions: "united-arab-emirates", breeze: "united-arab-emirates", generic: "united-arab-emirates" },
   },
   {
     code: "BS", name: "Bahamas", aliases: ["The Bahamas"], esimdata: "BS", esimadvice: "bahamas",
-    slugs: { esimio: "bahamas", blueesim: "bahamas", simoptions: "bahamas", generic: "bahamas" },
+    slugs: { esimio: "bahamas", blueesim: "bahamas", simoptions: "bahamas", breeze: "bahamas", generic: "bahamas" },
   },
   {
     code: "US", name: "United States", aliases: ["USA", "US", "America"], esimdata: "US", esimadvice: "united-states",
-    slugs: { esimio: "united-states-of-america", blueesim: "united-states", simoptions: "usa", generic: "united-states", longname: "united-states-of-america" },
+    slugs: { esimio: "united-states-of-america", blueesim: "united-states", simoptions: "usa", breeze: "usa", generic: "united-states", longname: "united-states-of-america" },
   },
 ];
 

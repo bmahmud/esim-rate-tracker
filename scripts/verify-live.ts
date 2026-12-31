@@ -9,12 +9,14 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium, type Page } from "@playwright/test";
+import { dataPattern, daysPattern, declineCookies, readBlock, type PageReading } from "./live-checks/read";
+import { SITE_CHECKS } from "./live-checks/sites";
 import { countryByCode } from "../src/lib/prices/countries";
 import { PROVIDERS, type ProviderSeed } from "../src/lib/prices/providers.seed";
 import { fetchEsimdataPlanDetail } from "../src/lib/prices/adapters/esimdata";
 import { robotsAllows } from "../src/lib/prices/robots";
 import { formatMinor } from "../src/lib/prices/money";
-import { judgeLiveBlock, type TextRun } from "../src/lib/prices/live-reading";
+import { judgeLiveBlock, type JudgeMode } from "../src/lib/prices/live-reading";
 import type { NormalizedPlan } from "../src/lib/prices/types";
 import type { ProbeFile } from "./probe-prices";
 import { buildCoverageReport, type LinkCheck, type LiveCheck } from "./report-coverage";
@@ -22,30 +24,22 @@ import { buildCoverageReport, type LinkCheck, type LiveCheck } from "./report-co
 const RAW = path.join(process.cwd(), "data", "raw");
 const SHOTS = path.join(RAW, "verify");
 const PER_PROVIDER = 3;
+/** eSIMAdvice backup copies are judged on their own, with the same bar (3 matches). */
+const PER_BACKUP = 3;
 
 type Target = { plan: NormalizedPlan; url: string; urlKind: string };
 
-function dataPattern(p: NormalizedPlan): string {
-  if (p.planType === "unlimited") return "unlimited";
-  const mb = p.dataMb!;
-  const gb = mb / 1024;
-  const size = Number.isInteger(gb) || mb >= 1024 ? `\\b${+gb.toFixed(2)}\\s?GB` : `${mb}\\s?MB`;
-  return p.planType === "daily" ? `\\b${size}\\s?(?:/|per|a)\\s?day|daily\\s?${size}` : size;
-}
-function daysPattern(p: NormalizedPlan): string {
-  return `\\b${p.validityDays}[\\s-]?(?:days?|d)\\b`;
-}
-
-/** Choose plans to check: country-scope first, spread over countries, mid sizes. */
+/** Choose plans to check: fixed single-country plans first, spread over countries, mid sizes. */
 function choosePlans(plans: NormalizedPlan[], n: number): NormalizedPlan[] {
   const score = (p: NormalizedPlan) =>
-    (p.scope === "country" ? 0 : 10) + (p.planType === "fixed" ? 0 : 3) + (p.dataMb && p.dataMb >= 1024 && p.dataMb <= 10240 ? 0 : 2);
+    (p.scope === "country" ? 0 : 10) + (p.planType === "fixed" ? 0 : 3) + (p.dataMb && p.dataMb >= 1024 && p.dataMb <= 10240 ? 0 : 1);
   const sorted = [...plans].sort((a, b) => score(a) - score(b));
   const out: NormalizedPlan[] = [];
   const usedCountries = new Set<string>();
+  // Pass 1: one fixed single-country plan per country. Pass 2: any, best score first.
   for (const p of sorted) {
     if (out.length >= n) break;
-    if (usedCountries.has(p.countryCode)) continue;
+    if (score(p) >= 3 || usedCountries.has(p.countryCode)) continue;
     out.push(p);
     usedCountries.add(p.countryCode);
   }
@@ -65,7 +59,7 @@ async function targetsFor(pv: ProviderSeed, probe: ProbeFile, links: LinkCheck[]
     return [];
   });
   const extra =
-    src.kind === "esimdata" && src.esimadviceSlug
+    (src.kind === "esimdata" || src.kind === "page") && src.esimadviceSlug
       ? probe.countries.flatMap((pc) => pc.esimadvice[src.esimadviceSlug!]?.plans ?? [])
       : [];
   const targets: Target[] = [];
@@ -89,58 +83,9 @@ async function targetsFor(pv: ProviderSeed, probe: ProbeFile, links: LinkCheck[]
     targets.push({ plan: p, url: lk?.finalUrl ?? lk?.url ?? pv.site, urlKind: lk ? `verified country link (${lk.method})` : "homepage (no verified country link)" });
   };
   for (const p of choosePlans(all, PER_PROVIDER)) await add(p);
-  // Providers that use eSIMAdvice as cross-check/fallback: also test 2 eSIMAdvice prices.
-  for (const p of choosePlans(extra, 2)) await add(p);
+  // Providers with an eSIMAdvice backup copy: test that copy separately.
+  for (const p of choosePlans(extra, PER_BACKUP)) await add(p);
   return targets;
-}
-
-type PageReading = { cardText: string | null; runs: TextRun[]; blocked: string | null; title: string };
-
-/** Find the smallest visible block that shows this plan's size, a validity and a price; return its text runs. */
-async function readCard(page: Page, dataRe: string, daysRe: string): Promise<PageReading> {
-  return page.evaluate(
-    ({ dataRe, daysRe }) => {
-      const title = document.title;
-      const body = document.body?.innerText ?? "";
-      if (/just a moment|verify you are human|access denied|captcha/i.test(title + " " + body.slice(0, 500))) {
-        return { cardText: null, runs: [], blocked: "bot protection or access block", title };
-      }
-      const dRe = new RegExp(dataRe, "i");
-      const vRe = new RegExp(daysRe, "i");
-      const pRe = /(?:US\$|\$|€|£|USD|EUR|GBP|AED|AUD)\s?\d|\d\s?(?:USD|EUR|GBP|AED|AUD|€)/;
-      let best: HTMLElement | null = null;
-      let bestLen = Infinity;
-      for (const el of Array.from(document.querySelectorAll<HTMLElement>("body *"))) {
-        if (el.offsetParent === null && getComputedStyle(el).position !== "fixed") continue;
-        const t = el.innerText;
-        if (!t || t.length > 1500 || t.length >= bestLen) continue;
-        if (dRe.test(t) && vRe.test(t) && pRe.test(t)) {
-          best = el;
-          bestLen = t.length;
-        }
-      }
-      if (!best) return { cardText: null, runs: [], blocked: null, title };
-      const runs: { text: string; struck: boolean }[] = [];
-      const walker = document.createTreeWalker(best, NodeFilter.SHOW_TEXT);
-      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-        const parent = (n as Text).parentElement!;
-        if (parent.offsetParent === null && getComputedStyle(parent).position !== "fixed") continue;
-        let struck = false;
-        for (let a: HTMLElement | null = parent; a && a !== best.parentElement; a = a.parentElement) {
-          if (/^(DEL|S|STRIKE)$/.test(a.tagName) || getComputedStyle(a).textDecorationLine.includes("line-through")) {
-            struck = true;
-            break;
-          }
-        }
-        const text = (n as Text).textContent ?? "";
-        const last = runs[runs.length - 1];
-        if (last && last.struck === struck) last.text += " " + text;
-        else runs.push({ text, struck });
-      }
-      return { cardText: best.innerText.replace(/\s+/g, " ").trim(), runs, blocked: null, title };
-    },
-    { dataRe, daysRe },
-  );
 }
 
 /** Tabs that switch which plan type is listed. Clicking these is read-only. Never buy/checkout buttons. */
@@ -152,7 +97,8 @@ const TAB_LABELS: Record<string, RegExp> = {
 };
 
 async function readWithTabs(page: Page, p: NormalizedPlan): Promise<PageReading> {
-  let reading = await readCard(page, dataPattern(p), daysPattern(p));
+  await declineCookies(page);
+  let reading = await readBlock(page, dataPattern(p), daysPattern(p));
   if (reading.cardText || reading.blocked) return reading;
   const label = TAB_LABELS[p.planType];
   const candidates = page.locator('[role=tab], button, li, a[href="#"], label, span').filter({ hasText: label });
@@ -163,7 +109,7 @@ async function readWithTabs(page: Page, p: NormalizedPlan): Promise<PageReading>
     if (!label.test(text) || /buy|checkout|cart|pay now/i.test(text)) continue;
     await el.click({ timeout: 3000 }).catch(() => {});
     await page.waitForTimeout(1500);
-    reading = await readCard(page, dataPattern(p), daysPattern(p));
+    reading = await readBlock(page, dataPattern(p), daysPattern(p));
     if (reading.cardText) return reading;
   }
   return reading;
@@ -201,7 +147,8 @@ async function main() {
     if (!["esimdata", "esimadvice", "page"].includes(pv.source.kind)) continue;
     if (only.length && !only.includes(pv.slug)) continue;
     const targets = await targetsFor(pv, probe, links);
-    console.log(`\n== ${pv.name}: ${targets.length} plans to check`);
+    const site = SITE_CHECKS[pv.slug];
+    console.log(`\n== ${pv.name}: ${targets.length} plans to check${site ? " (site-specific check)" : ""}`);
     let i = 0;
     for (const t of targets) {
       i++;
@@ -223,27 +170,37 @@ async function main() {
       const wait = (lastVisit.get(host) ?? 0) + 3000 - Date.now();
       if (wait > 0) await new Promise((r) => setTimeout(r, wait));
       lastVisit.set(host, Date.now());
+      await ctx.clearCookies();
+      if (site?.beforeGoto) await site.beforeGoto(ctx);
       const page = await ctx.newPage();
       try {
         await page.goto(t.url, { waitUntil: "domcontentloaded", timeout: 45_000 });
         await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
         await page.waitForTimeout(2500);
         const shot = path.join(SHOTS, `${pv.slug}-${c.code}-${i}.png`);
+        let reading: PageReading;
+        let mode: JudgeMode = "card";
+        let steps: string[] = [];
+        if (site) ({ reading, mode, steps } = await site.read(page, p));
+        else reading = await readWithTabs(page, p);
         await page.screenshot({ path: shot, fullPage: false }).catch(() => {});
-        const reading = await readWithTabs(page, p);
         base.screenshot = path.relative(process.cwd(), shot);
         if (reading.blocked) {
           results.push({ ...base, reason: reading.blocked });
         } else if (!reading.cardText) {
           results.push({ ...base, reason: `no block on the page shows this plan's size, validity and a price (${t.urlKind})` });
         } else {
-          const v = judgeLiveBlock(reading.runs, p);
+          const v = judgeLiveBlock(reading.runs, p, mode);
           results.push({
             ...base,
             liveText: v.liveText ?? reading.cardText.slice(0, 200),
             liveAmountMinor: v.liveAmountMinor,
             result: v.result,
-            reason: v.result === "mismatch" ? `live ${formatMinor(v.liveAmountMinor!, v.liveCurrency!)} vs stored ${formatMinor(p.amountMinor, p.currency)}` : v.reason,
+            reason: [
+              v.result === "mismatch" ? `live ${formatMinor(v.liveAmountMinor!, v.liveCurrency!)} vs stored ${formatMinor(p.amountMinor, p.currency)}` : "",
+              v.reason,
+              steps.length ? `steps: ${steps.join(", ")}` : "",
+            ].filter(Boolean).join("; "),
           });
         }
       } catch (e) {

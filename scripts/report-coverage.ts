@@ -74,7 +74,21 @@ type ProviderCountryRow = {
   newest: string | null;
 };
 
-function pickSource(pv: ProviderSeed, pc: ProbeCountry, probe: ProbeFile): ProviderCountryRow {
+/** eSIMAdvice copy kept as cross-check / backup for a provider whose main source is something else. */
+function backupSlug(pv: ProviderSeed): string | null {
+  const s = pv.source;
+  return (s.kind === "esimdata" || s.kind === "page") && s.esimadviceSlug ? s.esimadviceSlug : null;
+}
+
+type LiveTally = { m: number; mm: number; uv: number; verified: boolean };
+function tally(lv: LiveCheck[]): LiveTally {
+  const m = lv.filter((x) => x.result === "match").length;
+  const mm = lv.filter((x) => x.result === "mismatch").length;
+  const uv = lv.filter((x) => x.result === "unverified").length;
+  return { m, mm, uv, verified: m >= 3 && mm === 0 && uv === 0 };
+}
+
+function pickSource(pv: ProviderSeed, pc: ProbeCountry, probe: ProbeFile, backupVerified: boolean): ProviderCountryRow {
   const row: ProviderCountryRow = { provider: pv, country: pc.code, sourceUsed: "", plans: [], problems: [], oldest: null, newest: null };
   const src = pv.source;
   if (src.kind === "esimdata") {
@@ -87,8 +101,10 @@ function pickSource(pv: ProviderSeed, pc: ProbeCountry, probe: ProbeFile): Provi
     if (unknown === 0) {
       row.sourceUsed = "esimdata (all 16 grid tiers known)";
     } else if (ea && ea.plans.length && eaAge !== null && eaAge <= 7) {
-      row.sourceUsed = `esimdata + eSIMAdvice fallback (${unknown}/16 tiers not reachable in esimdata)`;
-      row.plans = [...ed, ...ea.plans];
+      row.sourceUsed = backupVerified
+        ? `esimdata + eSIMAdvice backup (${unknown}/16 tiers not reachable in esimdata)`
+        : `esimdata, partial (${unknown}/16 tiers not reachable); eSIMAdvice backup has ${ea.plans.length} plans, unpublished until verified`;
+      if (backupVerified) row.plans = [...ed, ...ea.plans];
     } else {
       row.sourceUsed = `esimdata, partial (${unknown}/16 tiers not reachable${src.esimadviceSlug ? "" : "; no eSIMAdvice copy"})`;
     }
@@ -152,15 +168,20 @@ export async function buildCoverageReport() {
   L.push("");
 
   // ---------- Summary ----------
+  const liveOf = (pv: ProviderSeed, backup: boolean) =>
+    live.filter((x) => x.provider === pv.slug && (backupSlug(pv) ? (x.source === "esimadvice") === backup : !backup));
+  const backupTally: Record<string, LiveTally> = {};
+  for (const pv of PROVIDERS) if (backupSlug(pv)) backupTally[pv.slug] = tally(liveOf(pv, true));
   const rows: ProviderCountryRow[] = [];
-  for (const pc of probe.countries) for (const pv of PROVIDERS) rows.push(pickSource(pv, pc, probe));
+  for (const pc of probe.countries) for (const pv of PROVIDERS) rows.push(pickSource(pv, pc, probe, backupTally[pv.slug]?.verified ?? false));
 
   L.push("## Summary by provider");
   L.push("");
   L.push("Status rules: **verified** = every live comparison matched (at least 3). **mismatch** = at least one live price differed. **unverified** = we could not read the live price, so the provider stays unpublished. **no data** = the source returned no plans for these countries.");
+  L.push("The eSIMAdvice backup is judged separately on its own live comparisons and stays unpublished until it is verified. Plan counts below exclude an unverified backup.");
   L.push("");
-  L.push("| Provider | Price source | Countries with plans | Plans | Oldest / newest check | Buy links OK | Live: match / mismatch / unverified | Status |");
-  L.push("|---|---|---|---|---|---|---|---|");
+  L.push("| Provider | Price source | Countries with plans | Plans | Oldest / newest check | Buy links OK | Live: match / mismatch / unverified | Status | eSIMAdvice backup (live m / mm / uv) |");
+  L.push("|---|---|---|---|---|---|---|---|---|");
   const statusOf: Record<string, string> = {};
   for (const pv of PROVIDERS) {
     const r = rows.filter((x) => x.provider.slug === pv.slug);
@@ -169,10 +190,8 @@ export async function buildCoverageReport() {
     const times = r.flatMap((x) => x.plans.map((p) => p.checkedAt)).sort();
     const lk = links.filter((x) => x.provider === pv.slug);
     const lkOk = lk.filter((x) => x.landsOnCountry).length;
-    const lv = live.filter((x) => x.provider === pv.slug);
-    const m = lv.filter((x) => x.result === "match").length;
-    const mm = lv.filter((x) => x.result === "mismatch").length;
-    const uv = lv.filter((x) => x.result === "unverified").length;
+    const lv = liveOf(pv, false);
+    const { m, mm, uv } = tally(lv);
     let status: string;
     if (pv.source.kind === "link-only") status = "link only";
     else if (pv.source.kind === "investigate") status = "link only (no reliable source)";
@@ -186,8 +205,11 @@ export async function buildCoverageReport() {
     const srcName =
       pv.source.kind === "esimdata" ? `esimdata${pv.source.esimadviceSlug ? " (+eSIMAdvice)" : ""}` :
       pv.source.kind === "esimadvice" ? "eSIMAdvice" :
-      pv.source.kind === "page" ? `page: ${pv.source.adapter}` : pv.source.kind;
-    L.push(`| ${pv.name} | ${srcName} | ${withPlans.length}/${probe.countries.length} | ${nPlans} | ${times.length ? `${freshnessLabel(times[0], now)} / ${freshnessLabel(times[times.length - 1], now)}` : "-"} | ${lk.length ? `${lkOk}/${lk.length}` : "-"} | ${lv.length ? `${m} / ${mm} / ${uv}` : "not run"} | ${status} |`);
+      pv.source.kind === "page" ? `page: ${pv.source.adapter}${pv.source.esimadviceSlug ? " (+eSIMAdvice)" : ""}` : pv.source.kind;
+    const bt = backupTally[pv.slug];
+    const backupText = !bt ? "-" : `${bt.verified ? "verified" : bt.mm ? "**mismatch: unpublished**" : "unpublished"} (${bt.m} / ${bt.mm} / ${bt.uv})`;
+    if (bt) statusOf[pv.slug] += `; eSIMAdvice backup: ${bt.verified ? "verified" : "unpublished"}`;
+    L.push(`| ${pv.name} | ${srcName} | ${withPlans.length}/${probe.countries.length} | ${nPlans} | ${times.length ? `${freshnessLabel(times[0], now)} / ${freshnessLabel(times[times.length - 1], now)}` : "-"} | ${lk.length ? `${lkOk}/${lk.length}` : "-"} | ${lv.length ? `${m} / ${mm} / ${uv}` : "not run"} | ${status} | ${backupText} |`);
   }
   L.push("");
 
@@ -212,17 +234,17 @@ export async function buildCoverageReport() {
   }
 
   // ---------- Cross-source ----------
-  L.push("## esimdata vs eSIMAdvice (same plan, both sources)");
+  L.push("## Main source vs eSIMAdvice (same plan, both sources)");
   L.push("");
   L.push("Same provider, plan type, data, validity and scope; cheapest price per source. Over 5% apart means \"Sources disagree\".");
   L.push("Different currencies are listed but not compared: eSIMAdvice returns USD only, possibly converted.");
   L.push("");
-  L.push("| Country | Provider | Plan | esimdata | eSIMAdvice | Diff | Note |");
+  L.push("| Country | Provider | Plan | Main source | eSIMAdvice | Diff | Note |");
   L.push("|---|---|---|---|---|---|---|");
   let crossCount = 0, disagree = 0;
   for (const pc of probe.countries) {
     const edBy = new Map<string, NormalizedPlan>();
-    for (const p of pc.esimdata.plans) {
+    for (const p of [...pc.esimdata.plans, ...Object.values(pc.pages).flatMap((r) => r.plans)]) {
       const k = planKey(p);
       if (!edBy.has(k) || edBy.get(k)!.amountMinor > p.amountMinor) edBy.set(k, p);
     }

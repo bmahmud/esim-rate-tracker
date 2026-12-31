@@ -8,6 +8,7 @@ export const SourceId = z.enum([
   "page:blueesim",
   "page:simoptions",
   "page:esimdubai",
+  "page:breeze",
   "manual",
 ]);
 export type SourceId = z.infer<typeof SourceId>;

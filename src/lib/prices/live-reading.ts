@@ -32,8 +32,10 @@ type Tok =
   | { kind: "days"; value: number; text: string }
   | { kind: "price"; amountMinor: number; currency: string; struck: boolean; text: string };
 
+// A number followed by GB/MB/days is a size or validity, not a price ("$4.00 USD 3 GB" is $4.00, then 3 GB).
+// A trailing code after a symbol price ("$4.00 USD") belongs to that price unless a number follows.
 const PRICE_RE =
-  /(?:(US\$|\$|€|£|USD|EUR|GBP|AED|AUD)\s?(\d+(?:[.,]\d{1,2})?))|(?:(\d+(?:[.,]\d{1,2})?)\s?(USD|EUR|GBP|AED|AUD|€|\$))/y;
+  /(?:(US\$|\$|€|£|USD|EUR|GBP|AED|AUD)\s?(\d+(?:[.,]\d{1,2})?)(?![\d.,]|\s?(?:GB|MB|days?)\b)(?:\s?(?:USD|EUR|GBP|AED|AUD)\b(?!\s?\d))?)|(?:(\d+(?:[.,]\d{1,2})?)\s?(USD|EUR|GBP|AED|AUD|€|\$))/y;
 const SIZE_RE = /(\d+(?:\.\d+)?)\s?(GB|MB)\b(\s?(?:\/\s?day|per day|a day|daily))?/iy;
 const UNL_RE = /unlimited/iy;
 const DAYS_RE = /(\d+)[\s-]?(?:days?|DAYS?|Days?)\b/y;
@@ -55,8 +57,15 @@ export function sizeKey(planType: PlanSpec["planType"], dataMb: number | null): 
 /** Tokenise text runs into sizes, validities and prices, in order. */
 export function tokenize(runs: TextRun[]): Tok[] {
   const out: Tok[] = [];
+  // "ON SALE USD ~~16~~ 12": a currency label that ends one run applies to the bare
+  // numbers that start the following runs (struck or not), until a run starts otherwise.
+  let carry: string | null = null;
   for (const run of runs) {
-    const t = run.text.replace(/\s+/g, " ").replace(/(\$|€|£)\s+(\d)/g, "$1$2");
+    let t = run.text.replace(/\s+/g, " ").replace(/(\$|€|£)\s+(\d)/g, "$1$2");
+    if (carry && /^ ?\d/.test(t)) t = carry + " " + t.trimStart();
+    else carry = null;
+    const tail = /(?:^|\s)(US\$|\$|€|£|USD|EUR|GBP|AED|AUD) ?$/.exec(t);
+    if (tail) carry = tail[1];
     let i = 0;
     while (i < t.length) {
       let m: RegExpExecArray | null;
@@ -103,7 +112,33 @@ export function tokenize(runs: TextRun[]): Tok[] {
   return out;
 }
 
-export function judgeLiveBlock(runs: TextRun[], plan: PlanSpec): LiveVerdict {
+/**
+ * "card" (default): validity must sit next to the size (or be the only validity in the block).
+ * "heading": the page lists plans under validity headings ("7 days" → 3 GB $7, 5 GB $9);
+ *   the validity is the most recent one before the size.
+ */
+export type JudgeMode = "card" | "heading";
+
+type PriceTok = Extract<Tok, { kind: "price" }>;
+
+function priceVerdict(after: Tok[], plan: PlanSpec, segText: string): LiveVerdict {
+  const price = after.find((t): t is PriceTok => t.kind === "price" && !t.struck);
+  if (!price) return { result: "unverified", reason: "no current (non-struck) price after the plan size", liveText: segText, liveAmountMinor: null, liveCurrency: null };
+  if (price.currency !== plan.currency) {
+    return { result: "unverified", reason: `page shows ${price.currency}, source is ${plan.currency}`, liveText: segText, liveAmountMinor: price.amountMinor, liveCurrency: price.currency };
+  }
+  if (price.amountMinor === plan.amountMinor) {
+    return { result: "match", reason: "", liveText: segText, liveAmountMinor: price.amountMinor, liveCurrency: price.currency };
+  }
+  const struckSame = after.some((t) => t.kind === "price" && t.struck && t.currency === plan.currency && t.amountMinor === plan.amountMinor);
+  return {
+    result: "mismatch",
+    reason: struckSame ? "stored price equals the page's struck-through (\"was\") price; the page sells it lower now (sale)" : "",
+    liveText: segText, liveAmountMinor: price.amountMinor, liveCurrency: price.currency,
+  };
+}
+
+export function judgeLiveBlock(runs: TextRun[], plan: PlanSpec, mode: JudgeMode = "card"): LiveVerdict {
   const none = { liveText: null, liveAmountMinor: null, liveCurrency: null };
   const toks = tokenize(runs);
   const want = sizeKey(plan.planType, plan.dataMb);
@@ -120,7 +155,31 @@ export function judgeLiveBlock(runs: TextRun[], plan: PlanSpec): LiveVerdict {
     while (next < toks.length && toks[next].kind !== "size") next++;
     const before = toks.slice(prev + 1, i);
     const after = toks.slice(i + 1, next);
-    const segDays = [...before, ...after].flatMap((t) => (t.kind === "days" ? [t.value] : []));
+    if (mode === "heading") {
+      let h = i - 1;
+      while (h >= 0 && toks[h].kind !== "days") h--;
+      const heading = h >= 0 ? (toks[h] as Extract<Tok, { kind: "days" }>) : null;
+      const segText = [...(heading ? [heading] : []), toks[i], ...after].map((t) => t.text).join(" ");
+      if (!heading || heading.value !== plan.validityDays) {
+        verdicts.push({ result: "unverified", reason: `validity ${plan.validityDays} d is not the heading over this size`, liveText: segText, liveAmountMinor: null, liveCurrency: null });
+        continue;
+      }
+      // Card text between the size and its price may repeat a validity ("1 GB · 7 days $4"): it must agree.
+      // A validity after the price is the next heading, not this row's.
+      const firstPrice = after.findIndex((t) => t.kind === "price");
+      const own = firstPrice < 0 ? after : after.slice(0, firstPrice);
+      const ownDays = own.filter((t) => t.kind === "days").map((t) => (t as Extract<Tok, { kind: "days" }>).value);
+      if (ownDays.some((d) => d !== plan.validityDays)) {
+        verdicts.push({ result: "unverified", reason: "a different validity is shown after the size", liveText: segText, liveAmountMinor: null, liveCurrency: null });
+        continue;
+      }
+      verdicts.push(priceVerdict(after, plan, segText));
+      continue;
+    }
+    // A validity after this row's price belongs to the next card, so only look up to the price.
+    const fp = after.findIndex((t) => t.kind === "price");
+    const afterUntilPrice = fp < 0 ? after : after.slice(0, fp);
+    const segDays = [...before, ...afterUntilPrice].flatMap((t) => (t.kind === "days" ? [t.value] : []));
     const validityTied = segDays.includes(plan.validityDays) || (allDays.size === 1 && allDays.has(plan.validityDays));
     const segText = [...before, toks[i], ...after].map((t) => t.text).join(" ");
     if (!validityTied) {
@@ -133,20 +192,7 @@ export function judgeLiveBlock(runs: TextRun[], plan: PlanSpec): LiveVerdict {
       });
       continue;
     }
-    const price = after.find((t): t is Extract<Tok, { kind: "price" }> => t.kind === "price" && !t.struck);
-    if (!price) {
-      verdicts.push({ result: "unverified", reason: "no current (non-struck) price after the plan size", liveText: segText, liveAmountMinor: null, liveCurrency: null });
-      continue;
-    }
-    if (price.currency !== plan.currency) {
-      verdicts.push({ result: "unverified", reason: `page shows ${price.currency}, source is ${plan.currency}`, liveText: segText, liveAmountMinor: price.amountMinor, liveCurrency: price.currency });
-      continue;
-    }
-    verdicts.push({
-      result: price.amountMinor === plan.amountMinor ? "match" : "mismatch",
-      reason: "",
-      liveText: segText, liveAmountMinor: price.amountMinor, liveCurrency: price.currency,
-    });
+    verdicts.push(priceVerdict(after, plan, segText));
   }
   return (
     verdicts.find((v) => v.result === "match") ??

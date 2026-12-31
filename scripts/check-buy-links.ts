@@ -26,13 +26,14 @@ function fillTemplate(t: string, c: CountryRef): string {
     .replace("{longname}", c.slugs.longname ?? c.slugs.generic)
     .replace("{esimio}", c.slugs.esimio ?? c.slugs.generic)
     .replace("{blueesim}", c.slugs.blueesim ?? c.slugs.generic)
-    .replace("{simoptions}", c.slugs.simoptions ?? c.slugs.generic);
+    .replace("{simoptions}", c.slugs.simoptions ?? c.slugs.generic)
+    .replace("{breeze}", c.slugs.breeze ?? c.slugs.generic);
 }
 
 /** Does the page look like this country's page? URL slug, or title/h1/og:title naming it. */
 export function pageNamesCountry(finalUrl: string, html: string, c: CountryRef): boolean {
   const names = [c.name, ...c.aliases].map((s) => s.toLowerCase());
-  const slugs = [c.slugs.generic, c.esimadvice, c.slugs.esimio, c.slugs.blueesim, c.slugs.simoptions, c.name.toLowerCase().replace(/\s+/g, "-")]
+  const slugs = [c.slugs.generic, c.esimadvice, c.slugs.esimio, c.slugs.blueesim, c.slugs.simoptions, c.slugs.breeze, c.name.toLowerCase().replace(/\s+/g, "-")]
     .filter(Boolean)
     .map((s) => s!.toLowerCase());
   const urlPath = decodeURIComponent(new URL(finalUrl).pathname + new URL(finalUrl).search).toLowerCase();
