@@ -6,6 +6,13 @@
 Next.js (App Router, TypeScript strict, Node runtime), React, Tailwind, Radix/shadcn primitives, Supabase (Postgres + Auth for admin only), Zod, Vitest, Playwright, Vercel (hosting + daily cron).
 
 Runs **Windows native** in this folder (npm, Playwright). If you switch to WSL, reinstall `node_modules` there.
+Next.js 16 differs from older versions: follow `AGENTS.md` and read `node_modules/next/dist/docs/` before writing Next code.
+
+## Layout
+- `src/lib/prices/`: money, parsing, Zod types, polite HTTP, robots check, countries, provider seed
+- `src/lib/prices/adapters/`: `esimdata.ts`, `esimadvice.ts`, `pages/*` (one parser per site, pure + tested)
+- `scripts/`: probe / buy-link check / live verify / report → `docs/coverage.md`
+- `tests/unit/` (Vitest) with small fixtures in `tests/fixtures/` (never production data)
 
 ## Commands
 - `npm run dev`: local dev server

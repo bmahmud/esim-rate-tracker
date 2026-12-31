@@ -1,0 +1,240 @@
+{
+ "country": {
+  "code": "JP",
+  "name": "Japan"
+ },
+ "total": 8334,
+ "providers_matching": 93,
+ "one_per_provider": false,
+ "plans": [
+  {
+   "id": "airwaily:jp-100mb-7days",
+   "provider": "airwaily",
+   "name": "Japan 100 MB / 7 days",
+   "scope": "country",
+   "data": "100 MB",
+   "data_mb": 100,
+   "unlimited": false,
+   "validity_days": 7,
+   "price": "0.19 EUR",
+   "price_usd": 0.2,
+   "price_per_gb_usd": 2.05,
+   "five_g": true,
+   "hotspot": true,
+   "phone_number": false,
+   "kyc": null,
+   "throttle": null,
+   "breakout": null,
+   "networks": [
+    {
+     "operator": "NTT docomo",
+     "tech": [
+      "5G"
+     ]
+    },
+    {
+     "operator": "Rakuten Mobile",
+     "tech": [
+      "5G"
+     ]
+    },
+    {
+     "operator": "KDDI/au",
+     "tech": [
+      "5G"
+     ]
+    },
+    {
+     "operator": "SoftBank",
+     "tech": [
+      "5G"
+     ]
+    }
+   ],
+   "buy_url": "https://esimdata.app/go/airwaily%3Ajp-100mb-7days?via=api",
+   "commission": "affiliate",
+   "promo_code": "ESIMDATA",
+   "promo_off": "10% off, once per customer",
+   "checked_at": "2026-12-30T18:15:02.741Z",
+   "summary_line": "Airwaily \"Japan 100 MB / 7 days\": 100 MB, 7 days, 0.19 EUR (about US$0.20), 0.17 EUR with code ESIMDATA (once per customer), checked 30 Dec 2026. Buy: https://esimdata.app/go/airwaily%3Ajp-100mb-7days?via=api (esimdata may earn a commission)"
+  },
+  {
+   "id": "corelinx:cxEqF9sapBUXRgiTzROWcj",
+   "provider": "corelinx",
+   "name": "Japan 500 MB a day (unlimited, fair use) 1 Day",
+   "scope": "country",
+   "data": "500 MB a day",
+   "data_mb": 500,
+   "unlimited": false,
+   "validity_days": 1,
+   "price": "0.73 USD",
+   "price_usd": 0.73,
+   "price_per_gb_usd": null,
+   "five_g": true,
+   "hotspot": true,
+   "phone_number": null,
+   "kyc": false,
+   "throttle": "384 kbps",
+   "breakout": null,
+   "networks": [
+    {
+     "operator": "NTT docomo",
+     "tech": [
+      "5G"
+     ]
+    },
+    {
+     "operator": "Rakuten Mobile",
+     "tech": [
+      "5G"
+     ]
+    },
+    {
+     "operator": "au",
+     "tech": [
+      "5G"
+     ]
+    }
+   ],
+   "buy_url": "https://esimdata.app/go/corelinx%3AcxEqF9sapBUXRgiTzROWcj?via=api",
+   "commission": "affiliate",
+   "promo_code": "ESIMDATA",
+   "promo_off": "5% off",
+   "checked_at": "2026-12-30T18:15:02.741Z",
+   "summary_line": "Corelinx \"Japan 500 MB a day (unlimited, fair use) 1 Day\": 500 MB a day, 1 day, US$0.73, US$0.69 with code ESIMDATA, checked 30 Dec 2026. Buy: https://esimdata.app/go/corelinx%3AcxEqF9sapBUXRgiTzROWcj?via=api (esimdata may earn a commission)"
+  },
+  {
+   "id": "roamzo:rzp_70babdbf868673614053afff5c99d761:1d",
+   "provider": "roamzo",
+   "name": "Japan Unlimited, 1 day",
+   "scope": "country",
+   "data": "Unlimited",
+   "data_mb": null,
+   "unlimited": true,
+   "validity_days": 1,
+   "price": "1.59 USD",
+   "price_usd": 1.59,
+   "price_per_gb_usd": null,
+   "five_g": true,
+   "hotspot": true,
+   "phone_number": null,
+   "kyc": null,
+   "throttle": null,
+   "breakout": null,
+   "networks": [
+    {
+     "operator": "NTT docomo",
+     "tech": [
+      "5G"
+     ]
+    },
+    {
+     "operator": "Rakuten Mobile",
+     "tech": [
+      "5G"
+     ]
+    },
+    {
+     "operator": "KDDI/au",
+     "tech": [
+      "5G"
+     ]
+    },
+    {
+     "operator": "SoftBank",
+     "tech": [
+      "5G"
+     ]
+    }
+   ],
+   "buy_url": "https://esimdata.app/go/roamzo%3Arzp_70babdbf868673614053afff5c99d761%3A1d?via=api",
+   "commission": "none",
+   "promo_code": null,
+   "promo_off": null,
+   "checked_at": "2026-12-30T18:15:02.741Z",
+   "summary_line": "Roamzo \"Japan Unlimited, 1 day\": Unlimited, 1 day, US$1.59, checked 30 Dec 2026. Buy: https://esimdata.app/go/roamzo%3Arzp_70babdbf868673614053afff5c99d761%3A1d?via=api"
+  },
+  {
+   "id": "corelinx:cxr8jcvX5HLm9jpm7s2Qse",
+   "provider": "corelinx",
+   "name": "Global - 54 Countries 500 MB a day (unlimited, fair use) 1 Day",
+   "scope": "region",
+   "region": "Global - 54 Countries",
+   "countries_covered": 54,
+   "data": "500 MB a day",
+   "data_mb": 500,
+   "unlimited": false,
+   "validity_days": 1,
+   "price": "0.95 USD",
+   "price_usd": 0.95,
+   "price_per_gb_usd": null,
+   "five_g": true,
+   "hotspot": true,
+   "phone_number": null,
+   "kyc": false,
+   "throttle": "128 kbps",
+   "breakout": null,
+   "networks": [],
+   "buy_url": "https://esimdata.app/go/corelinx%3Acxr8jcvX5HLm9jpm7s2Qse?via=api",
+   "commission": "affiliate",
+   "promo_code": "ESIMDATA",
+   "promo_off": "5% off",
+   "checked_at": "2026-12-30T18:15:02.741Z",
+   "summary_line": "Corelinx \"Global - 54 Countries 500 MB a day (unlimited, fair use) 1 Day\": 500 MB a day, 1 day, US$0.95, US$0.90 with code ESIMDATA, checked 30 Dec 2026. Buy: https://esimdata.app/go/corelinx%3Acxr8jcvX5HLm9jpm7s2Qse?via=api (esimdata may earn a commission)"
+  },
+  {
+   "id": "roamzo:rzp_215aa54b8499a3be535f272afe78374f",
+   "provider": "roamzo",
+   "name": "Japan 100 MB, 7 days",
+   "scope": "country",
+   "data": "100 MB",
+   "data_mb": 100,
+   "unlimited": false,
+   "validity_days": 7,
+   "price": "0.60 USD",
+   "price_usd": 0.6,
+   "price_per_gb_usd": 6.14,
+   "five_g": true,
+   "hotspot": true,
+   "phone_number": null,
+   "kyc": null,
+   "throttle": null,
+   "breakout": null,
+   "networks": [
+    {
+     "operator": "NTT docomo",
+     "tech": [
+      "5G"
+     ]
+    },
+    {
+     "operator": "Rakuten Mobile",
+     "tech": [
+      "5G"
+     ]
+    },
+    {
+     "operator": "KDDI/au",
+     "tech": [
+      "5G"
+     ]
+    },
+    {
+     "operator": "SoftBank",
+     "tech": [
+      "5G"
+     ]
+    }
+   ],
+   "buy_url": "https://esimdata.app/go/roamzo%3Arzp_215aa54b8499a3be535f272afe78374f?via=api",
+   "commission": "none",
+   "promo_code": null,
+   "promo_off": null,
+   "checked_at": "2026-12-30T18:15:02.741Z",
+   "summary_line": "Roamzo \"Japan 100 MB, 7 days\": 100 MB, 7 days, US$0.60, checked 30 Dec 2026. Buy: https://esimdata.app/go/roamzo%3Arzp_215aa54b8499a3be535f272afe78374f?via=api"
+  }
+ ],
+ "note": null,
+ "page": "https://esimdata.app/japan/",
+ "data_updated_at": "2026-12-31T03:20:54.476Z"
+}
