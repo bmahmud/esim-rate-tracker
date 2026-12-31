@@ -200,6 +200,7 @@ export async function buildCoverageReport() {
     else if (mm) status = "**mismatch: unpublished**";
     else if (m >= 3 && uv === 0) status = "verified";
     else if (m >= 3) status = `partly verified (${uv} unverified): unpublished`;
+    else if (pv.publishWithoutLiveCheck) status = `published without live check (owner decision ${pv.publishWithoutLiveCheck.decidedOn}; freshness rules apply)`;
     else status = "unverified: unpublished";
     statusOf[pv.slug] = status;
     const srcName =
@@ -307,7 +308,7 @@ export async function buildCoverageReport() {
 
   L.push("## Publishing decision");
   L.push("");
-  L.push("A provider is published only when its status is **verified**. Everything else stays unpublished until fixed, or is shown as link-only (\"Price not tracked. Check on {provider}.\").");
+  L.push("A provider is published only when its status is **verified**, or when the owner chose to publish it without a live check (marked below; those prices are labelled as not checked on the live site and still follow the freshness rules). Everything else stays unpublished until fixed, or is shown as link-only (\"Price not tracked. Check on {provider}.\").");
   L.push("");
   for (const pv of PROVIDERS) L.push(`- ${pv.name}: ${statusOf[pv.slug]}`);
   L.push("");

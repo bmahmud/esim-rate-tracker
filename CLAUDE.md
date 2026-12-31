@@ -28,7 +28,7 @@ Next.js 16 differs from older versions: follow `AGENTS.md` and read `node_module
 - Every price keeps its source, source URL, real check time, and raw text/payload. A failed refresh never re-dates old prices.
 - Freshness: ≤72 h normal; 72 h–7 d "May have changed" (not eligible for Lowest price); >7 d hidden.
 - Sources >5% apart → "Sources disagree", not eligible, goes to review.
-- Don't mark a source as working unless it was compared with the live site.
+- Don't mark a source as working unless it was compared with the live site. Owner-approved exceptions are flagged with `publishWithoutLiveCheck` in `providers.seed.ts` and labelled as not live-checked.
 
 ## Sources
 - esimdata (`/api/v1`): `limit` max 50, no paging, no provider filter. Slice queries by tier. Never fetch `/go/` or `/*/rows/`.

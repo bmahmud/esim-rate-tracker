@@ -1,6 +1,6 @@
 # Phase 1 price coverage
 
-Generated 2026-12-31 21:03 UTC from a probe run between 2026-12-31 20:26 UTC and 2026-12-31 20:39 UTC.
+Generated 2026-12-31 21:24 UTC from a probe run between 2026-12-31 20:26 UTC and 2026-12-31 20:39 UTC.
 Ages below are measured from the end of the probe run.
 
 Sources: [esimdata.app](https://esimdata.app) API and [eSIMAdvice](https://esimadvice.com) API (CC BY 4.0), plus our own page adapters.
@@ -21,11 +21,11 @@ The eSIMAdvice backup is judged separately on its own live comparisons and stays
 | Breeze | page: breeze (+eSIMAdvice) | 6/6 | 104 | 0 h / 0 h | 6/6 | 3 / 0 / 0 | verified | verified (3 / 0 / 0) |
 | Roamless | esimdata | 6/6 | 25 | 26 h / 26 h | 6/6 | 3 / 0 / 0 | verified | - |
 | RedteaGO | esimdata | 6/6 | 41 | 26 h / 26 h | 5/6 | 3 / 0 / 0 | verified | - |
-| Keepgo | esimdata | 6/6 | 191 | 26 h / 26 h | 0/6 | 0 / 0 / 3 | unverified: unpublished | - |
+| Keepgo | link-only | 0/6 | 0 | - | 0/6 | 0 / 0 / 3 | link only | - |
 | Airhub | esimdata | 6/6 | 194 | 26 h / 26 h | 6/6 | 3 / 0 / 0 | verified | - |
 | Jetpac | esimdata | 6/6 | 50 | 26 h / 26 h | 6/6 | 3 / 0 / 0 | verified | - |
-| Saily | eSIMAdvice | 6/6 | 168 | 17 h / 17 h | 0/6 | 0 / 0 / 3 | unverified: unpublished | - |
-| nadanada | eSIMAdvice | 6/6 | 133 | 5.7 d (may have changed) / 5.7 d (may have changed) | 0/6 | 0 / 0 / 3 | unverified: unpublished | - |
+| Saily | link-only | 0/6 | 0 | - | 0/6 | 0 / 0 / 3 | link only | - |
+| nadanada | eSIMAdvice | 6/6 | 133 | 5.7 d (may have changed) / 5.7 d (may have changed) | 0/6 | 0 / 0 / 3 | published without live check (owner decision 2026-12-31; freshness rules apply) | - |
 | esim.io | page: esimio | 6/6 | 86 | 0 h / 0 h | 6/6 | 3 / 0 / 0 | verified | - |
 | Blue eSIM | page: blueesim | 6/6 | 44 | 0 h / 0 h | 6/6 | 3 / 0 / 0 | verified | - |
 | SimOptions | link-only | 0/6 | 0 | - | 0/6 | not run | link only | - |
@@ -49,10 +49,10 @@ esimdata: 54 queries, catalogue updated 2026-12-31 03:20 UTC. 12/16 grid-tier qu
 | Breeze | page adapter (breeze) | 15 | 0 h / 0 h | OK (page) 15 plans read from this page |  |
 | Roamless | esimdata, partial (10/16 tiers not reachable; no eSIMAdvice copy) | 1 | 26 h / 26 h | OK (esimdata-detail) plan roamless:JP-RW1 |  |
 | RedteaGO | esimdata, partial (2/16 tiers not reachable; no eSIMAdvice copy) | 8 | 26 h / 26 h | OK (esimdata-detail) plan redteago:11822 |  |
-| Keepgo | esimdata, partial (10/16 tiers not reachable; no eSIMAdvice copy) | 26 | 26 h / 26 h | ? (esimdata-detail) plan keepgo:27-1024mb not fetched: disallowed by robots.txt |  |
+| Keepgo | link only: robots.txt disallows its product pages, so prices can't be checked. Link only. | 0 | - | ? (esimdata-detail) plan keepgo:27-1024mb not fetched: disallowed by robots.txt |  |
 | Airhub | esimdata, partial (3/16 tiers not reachable; no eSIMAdvice copy) | 8 | 26 h / 26 h | OK (esimdata-detail) plan airhub:46 |  |
 | Jetpac | esimdata, partial (10/16 tiers not reachable; no eSIMAdvice copy) | 6 | 26 h / 26 h | OK (esimdata-detail) plan jetpac:JAPAN-5GB-1D |  |
-| Saily | eSIMAdvice (synced 2026-12-31T03:18:06Z) | 31 | 17 h / 17 h | ? (template) candidate template not fetched: robots.txt unavailable |  |
+| Saily | link only: robots.txt unreadable for our client, so prices can't be checked. Link only. | 0 | - | ? (template) candidate template not fetched: robots.txt unavailable |  |
 | nadanada | eSIMAdvice (synced 2026-12-26T03:18:18Z) | 13 | 5.7 d (may have changed) / 5.7 d (may have changed) | **wrong/failed** (homepage) homepage only (no country page) |  |
 | esim.io | page adapter (esimio) | 17 | 0 h / 0 h | OK (page) 17 plans read from this page | 1: 6 package(s) in page data but price not in visible text; skipped |
 | Blue eSIM | page adapter (blueesim) | 6 | 0 h / 0 h | OK (page) 6 plans read from this page |  |
@@ -77,10 +77,10 @@ esimdata: 54 queries, catalogue updated 2026-12-31 03:20 UTC. 12/16 grid-tier qu
 | Breeze | page adapter (breeze) | 19 | 0 h / 0 h | OK (page) 19 plans read from this page |  |
 | Roamless | esimdata, partial (10/16 tiers not reachable; no eSIMAdvice copy) | 2 | 26 h / 26 h | OK (esimdata-detail) plan roamless:TR-RW1 |  |
 | RedteaGO | esimdata (all 16 grid tiers known) | 10 | 26 h / 26 h | OK (esimdata-detail) plan redteago:12155 |  |
-| Keepgo | esimdata, partial (10/16 tiers not reachable; no eSIMAdvice copy) | 50 | 26 h / 26 h | ? (esimdata-detail) plan keepgo:18-1024mb not fetched: disallowed by robots.txt |  |
+| Keepgo | link only: robots.txt disallows its product pages, so prices can't be checked. Link only. | 0 | - | ? (esimdata-detail) plan keepgo:18-1024mb not fetched: disallowed by robots.txt |  |
 | Airhub | esimdata, partial (2/16 tiers not reachable; no eSIMAdvice copy) | 48 | 26 h / 26 h | OK (esimdata-detail) plan airhub:1644 |  |
 | Jetpac | esimdata, partial (10/16 tiers not reachable; no eSIMAdvice copy) | 5 | 26 h / 26 h | OK (esimdata-detail) plan jetpac:TURKEY-UNLIMITEDGB-1D |  |
-| Saily | eSIMAdvice (synced 2026-12-31T03:18:06Z) | 37 | 17 h / 17 h | ? (template) candidate template not fetched: robots.txt unavailable |  |
+| Saily | link only: robots.txt unreadable for our client, so prices can't be checked. Link only. | 0 | - | ? (template) candidate template not fetched: robots.txt unavailable |  |
 | nadanada | eSIMAdvice (synced 2026-12-26T03:18:18Z) | 24 | 5.7 d (may have changed) / 5.7 d (may have changed) | **wrong/failed** (homepage) homepage only (no country page) |  |
 | esim.io | page adapter (esimio) | 16 | 0 h / 0 h | OK (page) 16 plans read from this page | 1: 1 package(s) in page data but price not in visible text; skipped |
 | Blue eSIM | page adapter (blueesim) | 8 | 0 h / 0 h | OK (page) 8 plans read from this page |  |
@@ -105,10 +105,10 @@ esimdata: 54 queries, catalogue updated 2026-12-31 03:20 UTC. 12/16 grid-tier qu
 | Breeze | page adapter (breeze) | 19 | 0 h / 0 h | OK (page) 19 plans read from this page |  |
 | Roamless | esimdata (all 16 grid tiers known) | 5 | 26 h / 26 h | OK (esimdata-detail) plan roamless:SA-RW1 |  |
 | RedteaGO | esimdata, partial (5/16 tiers not reachable; no eSIMAdvice copy) | 4 | 26 h / 26 h | OK (esimdata-detail) plan redteago:12045 |  |
-| Keepgo | esimdata, partial (10/16 tiers not reachable; no eSIMAdvice copy) | 32 | 26 h / 26 h | ? (esimdata-detail) plan keepgo:22-1024mb not fetched: disallowed by robots.txt |  |
+| Keepgo | link only: robots.txt disallows its product pages, so prices can't be checked. Link only. | 0 | - | ? (esimdata-detail) plan keepgo:22-1024mb not fetched: disallowed by robots.txt |  |
 | Airhub | esimdata, partial (1/16 tiers not reachable; no eSIMAdvice copy) | 56 | 26 h / 26 h | OK (esimdata-detail) plan airhub:5276 |  |
 | Jetpac | esimdata, partial (6/16 tiers not reachable; no eSIMAdvice copy) | 10 | 26 h / 26 h | OK (esimdata-detail) plan jetpac:SAUDI-ARABIA-UNLIMITEDGB-1D |  |
-| Saily | eSIMAdvice (synced 2026-12-31T03:18:06Z) | 26 | 17 h / 17 h | ? (template) candidate template not fetched: robots.txt unavailable |  |
+| Saily | link only: robots.txt unreadable for our client, so prices can't be checked. Link only. | 0 | - | ? (template) candidate template not fetched: robots.txt unavailable |  |
 | nadanada | eSIMAdvice (synced 2026-12-26T03:18:18Z) | 26 | 5.7 d (may have changed) / 5.7 d (may have changed) | **wrong/failed** (homepage) homepage only (no country page) |  |
 | esim.io | page adapter (esimio) | 14 | 0 h / 0 h | OK (page) 14 plans read from this page |  |
 | Blue eSIM | page adapter (blueesim) | 5 | 0 h / 0 h | OK (page) 5 plans read from this page |  |
@@ -133,10 +133,10 @@ esimdata: 54 queries, catalogue updated 2026-12-31 03:20 UTC. 12/16 grid-tier qu
 | Breeze | page adapter (breeze) | 19 | 0 h / 0 h | OK (page) 19 plans read from this page |  |
 | Roamless | esimdata (all 16 grid tiers known) | 5 | 26 h / 26 h | OK (esimdata-detail) plan roamless:AE-RW1 |  |
 | RedteaGO | esimdata (all 16 grid tiers known) | 6 | 26 h / 26 h | OK (esimdata-detail) plan redteago:12167 |  |
-| Keepgo | esimdata, partial (10/16 tiers not reachable; no eSIMAdvice copy) | 26 | 26 h / 26 h | ? (esimdata-detail) plan keepgo:22-1024mb not fetched: disallowed by robots.txt |  |
+| Keepgo | link only: robots.txt disallows its product pages, so prices can't be checked. Link only. | 0 | - | ? (esimdata-detail) plan keepgo:22-1024mb not fetched: disallowed by robots.txt |  |
 | Airhub | esimdata (all 16 grid tiers known) | 56 | 26 h / 26 h | OK (esimdata-detail) plan airhub:1704 |  |
 | Jetpac | esimdata, partial (4/16 tiers not reachable; no eSIMAdvice copy) | 11 | 26 h / 26 h | OK (esimdata-detail) plan jetpac:UNITED-ARAB-EMIRATES-UNLIMITEDGB-1D |  |
-| Saily | eSIMAdvice (synced 2026-12-31T03:18:06Z) | 26 | 17 h / 17 h | ? (template) candidate template not fetched: robots.txt unavailable |  |
+| Saily | link only: robots.txt unreadable for our client, so prices can't be checked. Link only. | 0 | - | ? (template) candidate template not fetched: robots.txt unavailable |  |
 | nadanada | eSIMAdvice (synced 2026-12-26T03:18:18Z) | 25 | 5.7 d (may have changed) / 5.7 d (may have changed) | **wrong/failed** (homepage) homepage only (no country page) |  |
 | esim.io | page adapter (esimio) | 18 | 0 h / 0 h | OK (page) 18 plans read from this page | 1: 13 package(s) in page data but price not in visible text; skipped |
 | Blue eSIM | page adapter (blueesim) | 8 | 0 h / 0 h | OK (page) 8 plans read from this page |  |
@@ -161,10 +161,10 @@ esimdata: 54 queries, catalogue updated 2026-12-31 03:20 UTC. 12/16 grid-tier qu
 | Breeze | page adapter (breeze) | 13 | 0 h / 0 h | OK (page) 13 plans read from this page |  |
 | Roamless | esimdata (all 16 grid tiers known) | 10 | 26 h / 26 h | OK (esimdata-detail) plan roamless:BS-RW1 |  |
 | RedteaGO | esimdata (all 16 grid tiers known) | 5 | 26 h / 26 h | **wrong/failed** (esimdata-detail) plan redteago:12364 page does not name Bahamas |  |
-| Keepgo | esimdata, partial (11/16 tiers not reachable; no eSIMAdvice copy) | 7 | 26 h / 26 h | ? (esimdata-detail) plan keepgo:20-1024mb not fetched: disallowed by robots.txt |  |
+| Keepgo | link only: robots.txt disallows its product pages, so prices can't be checked. Link only. | 0 | - | ? (esimdata-detail) plan keepgo:20-1024mb not fetched: disallowed by robots.txt |  |
 | Airhub | esimdata, partial (2/16 tiers not reachable; no eSIMAdvice copy) | 9 | 26 h / 26 h | OK (esimdata-detail) plan airhub:6183 |  |
 | Jetpac | esimdata, partial (3/16 tiers not reachable; no eSIMAdvice copy) | 9 | 26 h / 26 h | OK (esimdata-detail) plan jetpac:BAHAMAS-1GB-4D |  |
-| Saily | eSIMAdvice (synced 2026-12-31T03:18:06Z) | 8 | 17 h / 17 h | ? (template) candidate template not fetched: robots.txt unavailable |  |
+| Saily | link only: robots.txt unreadable for our client, so prices can't be checked. Link only. | 0 | - | ? (template) candidate template not fetched: robots.txt unavailable |  |
 | nadanada | eSIMAdvice (synced 2026-12-26T03:18:18Z) | 12 | 5.7 d (may have changed) / 5.7 d (may have changed) | **wrong/failed** (homepage) homepage only (no country page) |  |
 | esim.io | page adapter (esimio) | 5 | 0 h / 0 h | OK (page) 5 plans read from this page |  |
 | Blue eSIM | page adapter (blueesim) | 7 | 0 h / 0 h | OK (page) 7 plans read from this page |  |
@@ -189,10 +189,10 @@ esimdata: 54 queries, catalogue updated 2026-12-31 03:20 UTC. 12/16 grid-tier qu
 | Breeze | page adapter (breeze) | 19 | 0 h / 0 h | OK (page) 19 plans read from this page |  |
 | Roamless | esimdata, partial (10/16 tiers not reachable; no eSIMAdvice copy) | 2 | 26 h / 26 h | OK (esimdata-detail) plan roamless:US-RW1 |  |
 | RedteaGO | esimdata (all 16 grid tiers known) | 8 | 26 h / 26 h | OK (esimdata-detail) plan redteago:12181 |  |
-| Keepgo | esimdata, partial (1/16 tiers not reachable; no eSIMAdvice copy) | 50 | 26 h / 26 h | ? (esimdata-detail) plan keepgo:29-1024mb not fetched: disallowed by robots.txt |  |
+| Keepgo | link only: robots.txt disallows its product pages, so prices can't be checked. Link only. | 0 | - | ? (esimdata-detail) plan keepgo:29-1024mb not fetched: disallowed by robots.txt |  |
 | Airhub | esimdata (all 16 grid tiers known) | 17 | 26 h / 26 h | OK (esimdata-detail) plan airhub:3133 |  |
 | Jetpac | esimdata, partial (11/16 tiers not reachable; no eSIMAdvice copy) | 9 | 26 h / 26 h | OK (esimdata-detail) plan jetpac:UNITED-STATES-OF-AMERICA-10GB-1D |  |
-| Saily | eSIMAdvice (synced 2026-12-31T03:18:06Z) | 40 | 17 h / 17 h | ? (template) candidate template not fetched: robots.txt unavailable |  |
+| Saily | link only: robots.txt unreadable for our client, so prices can't be checked. Link only. | 0 | - | ? (template) candidate template not fetched: robots.txt unavailable |  |
 | nadanada | eSIMAdvice (synced 2026-12-26T03:18:18Z) | 33 | 5.7 d (may have changed) / 5.7 d (may have changed) | **wrong/failed** (homepage) homepage only (no country page) |  |
 | esim.io | page adapter (esimio) | 16 | 0 h / 0 h | OK (page) 16 plans read from this page | 1: 1 package(s) in page data but price not in visible text; skipped |
 | Blue eSIM | page adapter (blueesim) | 10 | 0 h / 0 h | OK (page) 10 plans read from this page |  |
@@ -310,7 +310,7 @@ Each row compares one stored price with the price read from the provider's own p
 
 ## Publishing decision
 
-A provider is published only when its status is **verified**. Everything else stays unpublished until fixed, or is shown as link-only ("Price not tracked. Check on {provider}.").
+A provider is published only when its status is **verified**, or when the owner chose to publish it without a live check (marked below; those prices are labelled as not checked on the live site and still follow the freshness rules). Everything else stays unpublished until fixed, or is shown as link-only ("Price not tracked. Check on {provider}.").
 
 - Airalo: verified; eSIMAdvice backup: verified
 - MobiMatter: verified; eSIMAdvice backup: unpublished
@@ -320,11 +320,11 @@ A provider is published only when its status is **verified**. Everything else st
 - Breeze: verified; eSIMAdvice backup: verified
 - Roamless: verified
 - RedteaGO: verified
-- Keepgo: unverified: unpublished
+- Keepgo: link only
 - Airhub: verified
 - Jetpac: verified
-- Saily: unverified: unpublished
-- nadanada: unverified: unpublished
+- Saily: link only
+- nadanada: published without live check (owner decision 2026-12-31; freshness rules apply)
 - esim.io: verified
 - Blue eSIM: verified
 - SimOptions: link only

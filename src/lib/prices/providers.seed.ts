@@ -28,6 +28,12 @@ export type ProviderSeed = {
   /** Only for UAE-only sellers etc. */
   countriesServed?: string[];
   isComparisonSite?: boolean;
+  /**
+   * Owner decision to publish this source's prices although they could not be compared
+   * with the live site. Freshness rules still apply (72 h–7 d: "May have changed", not
+   * eligible for Lowest price; > 7 d: hidden). Show these prices as "not checked on the live site".
+   */
+  publishWithoutLiveCheck?: { decidedOn: string; reason: string };
 };
 
 export const PROVIDERS: ProviderSeed[] = [
@@ -55,18 +61,25 @@ export const PROVIDERS: ProviderSeed[] = [
     source: { kind: "esimdata", slug: "roamless" }, countryUrlTemplate: "https://roamless.com/esim/{longname}-esim", templateVerified: false },
   { slug: "redteago", name: "RedteaGO", site: "https://esim.redteago.com/",
     source: { kind: "esimdata", slug: "redteago" }, countryUrlTemplate: null, templateVerified: false },
+  // Owner decision 31 Dec 2026: link only. robots.txt disallows /products/, so prices can't be live-checked.
   { slug: "keepgo", name: "Keepgo", site: "https://www.keepgo.com/",
-    source: { kind: "esimdata", slug: "keepgo" }, countryUrlTemplate: null, templateVerified: false },
+    source: { kind: "link-only", note: "robots.txt disallows its product pages, so prices can't be checked. Link only." },
+    countryUrlTemplate: null, templateVerified: false },
   { slug: "airhub", name: "Airhub", site: "https://www.airhubapp.com/",
     source: { kind: "esimdata", slug: "airhub" }, countryUrlTemplate: "https://www.airhubapp.com/esim/{slug}", templateVerified: false },
   { slug: "jetpac", name: "Jetpac", site: "https://www.jetpacglobal.com/",
     source: { kind: "esimdata", slug: "jetpac" }, countryUrlTemplate: "https://www.jetpacglobal.com/product-details/{longname}-esim", templateVerified: false },
 
+  // Owner decision 31 Dec 2026: link only. Its robots.txt can't be read by our client, so we fetch nothing.
   { slug: "saily", name: "Saily", site: "https://saily.com/",
-    source: { kind: "esimadvice", slug: "saily" },
+    source: { kind: "link-only", note: "robots.txt unreadable for our client, so prices can't be checked. Link only." },
     countryUrlTemplate: "https://saily.com/esim-{slug}/", templateVerified: false },
   { slug: "nadanada", name: "nadanada", site: "https://nadanada.me/",
-    source: { kind: "esimadvice", slug: "nadanada" }, countryUrlTemplate: null, templateVerified: false },
+    source: { kind: "esimadvice", slug: "nadanada" }, countryUrlTemplate: null, templateVerified: false,
+    publishWithoutLiveCheck: {
+      decidedOn: "2026-12-31",
+      reason: "Owner decision: often the cheapest; no country page exists to check against. eSIMAdvice prices shown as not live-checked.",
+    } },
 
   { slug: "esimio", name: "esim.io", site: "https://esim.io/",
     source: { kind: "page", adapter: "esimio" },

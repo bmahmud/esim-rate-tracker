@@ -11,6 +11,9 @@ Checked on 31 Dec 2026. The generated details are in [coverage.md](coverage.md).
 | eSIMAdvice backup | Keep it, unpublished until checked | It is now checked on its own (3 live comparisons) and reported in its own column. Unverified backup plans are left out of the plan counts and are not published. |
 | Monty | You were unsure. **Recommendation: link-only for now.** | Monty's prices exist only after its JavaScript runs. That would need a scheduled browser job (e.g. GitHub Actions + Playwright), which is more moving parts than one provider is worth before launch. Revisit after Phase 3. |
 | SimOptions | Link only | Set to link-only in the seed. The page adapter code stays, unused. |
+| GigSky during sales | Keep the current rule | GigSky stays unpublished while its page shows a sale price our sources don't have. It comes back by itself once the daily live check matches again. |
+| Keepgo and Saily | Link only | Neither can be checked (Keepgo's robots.txt forbids it; Saily's robots.txt can't be read). Shown as "Price not tracked. Check on {provider}." |
+| nadanada | Publish its current eSIMAdvice prices without a live check | It is often the cheapest, and it has no country page to check against. Flagged in the seed with `publishWithoutLiveCheck`; its prices must be labelled as not checked on the live site. The freshness rules still apply: its copy is 5.7 days old, so it shows "May have changed", can't win "Lowest price", and is hidden after 7 days until eSIMAdvice syncs it again. |
 
 ## Where the live sources differ from SPEC.md
 
@@ -38,12 +41,9 @@ Checked on 31 Dec 2026. The generated details are in [coverage.md](coverage.md).
 - MobiMatter: 1 match, 2 unverified. The plan sits on a different merchant's page, or the price shown is a "from" price.
 - Ubigi: 0 of 3 could be read. The country page doesn't list the eSIMAdvice plan's size together with its validity.
 
-**Unverified, so unpublished:**
-- Keepgo: robots.txt disallows `/products/`, so we don't fetch its pages and can't check prices or buy links.
-- Saily: our client can't read robots.txt (it's blocked), so we fetch nothing. Prices come from eSIMAdvice only.
-- nadanada: no country page found. Prices come from eSIMAdvice only, and they are 5.7 days old.
+**Published without a live check (your decision):** nadanada. Prices come from eSIMAdvice only (5.7 days old at this check), and no country page exists to compare them with.
 
-**Link only:** SimOptions (bot protection), Monty (see the decision above), YFi Net (no public data), Trip.com and eSIMDB (as specified).
+**Link only:** Keepgo (robots.txt), Saily (robots.txt unreadable), SimOptions (bot protection), Monty (see the decision above), YFi Net (no public data), Trip.com and eSIMDB (as specified).
 
 ## How the live check decides
 - It reads the page in a real browser, finds the block showing the plan's size, and takes the first current (not struck-through) price after it.
@@ -64,6 +64,5 @@ Checked on 31 Dec 2026. The generated details are in [coverage.md](coverage.md).
 - Buy links landed on the right country page for every priced provider, except RedteaGO in the Bahamas (only a Caribbean regional plan) and Keepgo (robots.txt).
 - Breeze buy links are exact-plan links (`?variant=…`).
 
-## Open questions for you
-1. **GigSky during sales.** Keep it unpublished while its page shows a sale price that our sources don't have (current rule)? Or should a later phase read GigSky's own plan data so the sale price is shown?
-2. **Keepgo, Saily, nadanada.** These stay unpublished because their live pages can't be checked. Should they be link-only, or wait for a manual spot check?
+## Open questions
+None at the end of Phase 1.
