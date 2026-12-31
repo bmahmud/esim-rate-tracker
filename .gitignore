@@ -1,0 +1,25 @@
+# deps
+node_modules/
+# next
+.next/
+out/
+next-env.d.ts
+# build
+build/
+dist/
+*.tsbuildinfo
+# env (keep .env.example)
+.env
+.env.*
+!.env.example
+# raw source snapshots: never commit bulk copies
+data/raw/
+# test output
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
+# misc
+.DS_Store
+*.log
+.vercel
