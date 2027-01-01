@@ -2,6 +2,7 @@ import type postgres from "postgres";
 import { loadCountryOffers } from "../data/offers";
 import { fetchEsimadviceProviderCountry, type FreshnessMap } from "../prices/adapters/esimadvice";
 import { fetchEsimdataCountry } from "../prices/adapters/esimdata";
+import { fetchCustomPage } from "../prices/adapters/custom-page";
 import { fetchPageAdapter, type PageAdapterId } from "../prices/adapters/pages";
 import { countryRefFromRow } from "../prices/countries.seed";
 import type { AdapterProblem, NormalizedPlan } from "../prices/types";
@@ -72,7 +73,13 @@ export async function refreshCountry(
     } else if (s.kind === "page") {
       jobs.push(
         (async () => {
-          const r = await fetchPageAdapter(s.source_ref as PageAdapterId, country);
+          const r =
+            s.source_ref === "custom"
+              ? await fetchCustomPage(
+                  { providerSlug: s.provider_slug, urlTemplate: s.country_url_template ?? null, config: s.config },
+                  { code, slug: String(row.slug), sourceSlugs: (row.source_slugs ?? {}) as Record<string, string> },
+                )
+              : await fetchPageAdapter(s.source_ref as PageAdapterId, country);
           if (r.meta?.skipped) return []; // no confirmed page for this country
           const plans = r.plans.map((p) => ({ ...p, providerSlug: s.provider_slug }));
           return [{ source: s, plans, problems: r.problems, failed: isFailure(plans, r.problems) }];

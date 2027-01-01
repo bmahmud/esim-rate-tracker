@@ -16,6 +16,8 @@ Next.js 16 differs from older versions: follow `AGENTS.md` and read `node_module
 - `src/lib/db.ts` (server-only Postgres), `src/lib/data/offers.ts` (published offers for a country), `src/lib/data/site.ts` (page reads; the country list is static)
 - `src/lib/site/`: pure page helpers: `format.ts` (money display), `choices.ts` (all country-page choices in the URL), `buy-link.ts` (deepest confirmed link), `country-search.ts`
 - `src/app/`: `/`, `/esim/[country]`, `/providers`, `/how-prices-work`, `/search` (no-JS form), `/api/refresh/[country]` (on-demand refresh, hourly per country); `src/components/` (grid, plan row, filters, refresh control)
+- Admin (Phase 5): `src/app/admin/` (sites, test + approve, manual prices, review, refresh log, CSV import/export; every action calls `requireAdmin()`), `src/components/admin/`, `src/lib/admin/` (`auth.ts` owner check, `store.ts` DB reads/writes, `forms.ts` + `csv.ts` pure parsing, `preview.ts` test runs), `src/proxy.ts` (session cookie refresh + noindex for `/admin`; it doesn't decide access)
+- `src/lib/net/`: `public-address.ts` + `safe-fetch.ts` (admin-entered URLs: public http/https only, re-checked after redirects, time and size caps); `src/lib/prices/adapters/custom-page.ts` (selector/JSON-LD pages set up in admin)
 - Design: `docs/design-plan.md` (approved palette, type, states) is the reference for all UI; tokens live in `src/app/globals.css`
 - `supabase/migrations/`: SQL schema with RLS; `src/app/api/cron/refresh/route.ts` + `vercel.json` (daily cron)
 - `scripts/`: probe / buy-link check / live verify / report → `docs/coverage.md`; db migrate / seed / refresh / local
@@ -25,6 +27,7 @@ Next.js 16 differs from older versions: follow `AGENTS.md` and read `node_module
 ## Commands
 - `npm run dev`: local dev server
 - `npm run lint` / `npm run typecheck` / `npm test` (Vitest) / `npm run e2e` (Playwright, after `npm run build`)
+- `npm run e2e:admin`: admin Playwright suite against a local stack (in-memory Postgres, stand-in auth server, `next start` on 4174); run `npm run build` first. Never touches the real Supabase Auth
 - Local servers: ports 2366–3165 are reserved on this PC (Hyper-V); use `npx next start -p 4173 -H 127.0.0.1`
 - `npm run prices:probe`: run every price adapter for the Phase 1 countries; writes `docs/coverage.md`
 - `npm run prices:links`: check buy-link templates
@@ -33,7 +36,7 @@ Next.js 16 differs from older versions: follow `AGENTS.md` and read `node_module
 - `npm run refresh -- JP AE` (countries now) / `-- --step` (one cron step) / `-- --all` (whole daily queue)
 - `npm run db:local`: throwaway in-memory Postgres on port 54329 for trying the above (set `SUPABASE_DB_URL` and `DB_POOL_MAX=1`)
 - `npm run countries:build`: regenerate `countries.data.ts` from the live source country lists
-- If Vitest fails at startup with "reading 'config'" or "failed to find the current suite", delete `node_modules/.vite` (stale cache)
+- If Vitest fails at startup with "reading 'config'" or "failed to find the current suite": the working directory has a lowercase `c:` drive letter (Git Bash does this). Run it from PowerShell after `Set-Location C:\Users\...` (uppercase). Otherwise delete `node_modules/.vite` (stale cache)
 
 ## Price rules (non-negotiable)
 - Never invent, estimate, or write a price from memory. No sample prices in production data. Missing beats wrong.

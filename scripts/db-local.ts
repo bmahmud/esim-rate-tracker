@@ -12,7 +12,7 @@ async function main() {
   const port = Number(process.env.PORT ?? 54329);
   const pg = await PGlite.create();
   await pg.exec("create role anon nologin; create role authenticated nologin;");
-  const server = new PGLiteSocketServer({ db: pg, port, host: "127.0.0.1" });
+  const server = new PGLiteSocketServer({ db: pg, port, host: "127.0.0.1", maxConnections: 8 });
   await server.start();
   console.log(`local Postgres ready: postgres://postgres:postgres@127.0.0.1:${port}/postgres (Ctrl+C to stop)`);
   const stop = async () => {

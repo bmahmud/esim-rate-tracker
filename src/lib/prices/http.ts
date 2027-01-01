@@ -43,7 +43,8 @@ type CacheEntry = FetchResult & { etag?: string; lastModified?: string };
 
 const nextSlot = new Map<string, number>();
 
-async function waitForHost(host: string, minIntervalMs: number) {
+/** Wait for this host's next request slot (shared by every client in this process). */
+export async function waitForHost(host: string, minIntervalMs: number) {
   const now = Date.now();
   const slot = Math.max(now, nextSlot.get(host) ?? 0);
   nextSlot.set(host, slot + minIntervalMs);

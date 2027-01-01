@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
+    "e2e:admin": "playwright test -c playwright.admin.config.ts",
     "prices:probe": "tsx scripts/probe-prices.ts",
     "prices:links": "tsx scripts/check-buy-links.ts",
     "prices:verify": "tsx scripts/verify-live.ts",
@@ -23,6 +24,8 @@
     "db:local": "tsx scripts/db-local.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "cheerio": "^1.2.0",
     "next": "16.5.3",
     "postgres": "^4.4.0",

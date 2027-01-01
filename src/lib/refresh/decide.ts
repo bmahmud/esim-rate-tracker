@@ -32,13 +32,19 @@ export type BatchDecision = {
   countDropped: boolean;
 };
 
+/**
+ * `ownerEntered`: prices the owner typed in /admin (manual source). They are a few plans at a
+ * time, so the plan-count rule doesn't apply, and a large change is the owner's correction, not
+ * a source glitch. Zero prices and missing currencies are refused by the form before this.
+ */
 export function decideBatch(
   observations: Observation[],
   current: Map<number, CurrentPrice>,
   prevPlanCount: number | null,
+  opts: { ownerEntered?: boolean } = {},
 ): BatchDecision {
   const d: BatchDecision = { changed: [], confirmed: [], held: [], unchanged: 0, stale: 0, countDropped: false };
-  d.countDropped = planCountDropped(prevPlanCount, observations.length);
+  d.countDropped = opts.ownerEntered ? false : planCountDropped(prevPlanCount, observations.length);
 
   for (const o of observations) {
     const cur = current.get(o.planId) ?? null;
@@ -60,7 +66,9 @@ export function decideBatch(
         continue;
       }
     }
-    const reasons: (HoldReason | "plan_count_drop")[] = holdReasons(o.plan, cur);
+    const reasons: (HoldReason | "plan_count_drop")[] = holdReasons(o.plan, cur).filter(
+      (r) => !opts.ownerEntered || r === "non_positive" || r === "missing_currency",
+    );
     if (d.countDropped) reasons.push("plan_count_drop");
     if (reasons.length) d.held.push({ ...o, reasons });
     else d.changed.push(o);

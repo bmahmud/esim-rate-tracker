@@ -9,6 +9,8 @@ export const SourceId = z.enum([
   "page:simoptions",
   "page:esimdubai",
   "page:breeze",
+  /** A page adapter set up in /admin with selectors (no code). */
+  "page:custom",
   "manual",
 ]);
 export type SourceId = z.infer<typeof SourceId>;

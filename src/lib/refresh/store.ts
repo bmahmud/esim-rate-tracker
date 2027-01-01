@@ -15,11 +15,15 @@ export type SourceRow = {
   role: "primary" | "backup";
   source_ref: string;
   countries_served: string[] | null;
+  /** Page sources set up in /admin: selectors etc. */
+  config?: Record<string, unknown>;
+  /** The provider's country URL template (custom page sources read prices from it). */
+  country_url_template?: string | null;
 };
 
 export async function loadEnabledSources(sql: postgres.Sql): Promise<SourceRow[]> {
   return (await sql`
-    select s.id, s.provider_slug, s.kind, s.role, s.source_ref, p.countries_served
+    select s.id, s.provider_slug, s.kind, s.role, s.source_ref, p.countries_served, s.config, p.country_url_template
       from provider_sources s join providers p on p.slug = s.provider_slug
      where s.enabled and p.status = 'active' and s.kind in ('esimdata', 'esimadvice', 'page')
      order by s.id`) as unknown as SourceRow[];
@@ -114,9 +118,12 @@ export async function writeBatch(
     plans: NormalizedPlan[];
     problems: AdapterProblem[];
     failed: boolean;
+    /** Prices typed by the owner in /admin: no plan-count rule, and the count baseline is left alone. */
+    ownerEntered?: boolean;
   },
 ): Promise<BatchSummary> {
   const { runId, countryCode, source, failed } = args;
+  const ownerEntered = args.ownerEntered ?? false;
   // De-duplicate by source plan id (slices can overlap).
   const plans = [...new Map(args.plans.map((p) => [p.sourcePlanId, p])).values()];
   const summary: BatchSummary = {
@@ -184,7 +191,7 @@ export async function writeBatch(
       }
     }
 
-    const d: BatchDecision = decideBatch(observations, current, prevCount);
+    const d: BatchDecision = decideBatch(observations, current, prevCount, { ownerEntered });
     Object.assign(summary, {
       changed: d.changed.length, confirmed: d.confirmed.length, held: d.held.length,
       unchanged: d.unchanged, stale: d.stale, countDropped: d.countDropped,
@@ -303,8 +310,9 @@ export async function writeBatch(
       });
     }
 
-    // A dropped count keeps the old baseline until the owner reviews it.
-    await t`
+    // A dropped count keeps the old baseline until the owner reviews it. Owner-entered prices
+    // come a few at a time, so they never set a baseline.
+    if (!ownerEntered) await t`
       insert into source_country_status (source_id, country_code, last_plan_count, last_success_at, last_attempt_at, last_error)
       values (${source.id}, ${countryCode}, ${d.countDropped ? prevCount : plans.length}, now(), now(), ${errorText})
       on conflict (source_id, country_code) do update set
