@@ -27,6 +27,11 @@ export async function claimOnDemandRefresh(sql: postgres.Sql, code: string): Pro
 /** Refresh one country now if its hourly slot is free. Returns null when it is not. */
 export async function refreshOnDemand(sql: postgres.Sql, code: string): Promise<CountryRefreshResult | null> {
   if (!(await claimOnDemandRefresh(sql, code))) return null;
+  return runClaimedRefresh(sql, code);
+}
+
+/** Run a refresh whose hourly slot was already claimed with claimOnDemandRefresh. */
+export async function runClaimedRefresh(sql: postgres.Sql, code: string): Promise<CountryRefreshResult> {
   let freshness: FreshnessMap = {};
   try {
     freshness = await fetchEsimadviceFreshness();

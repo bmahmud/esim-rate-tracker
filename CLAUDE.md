@@ -13,14 +13,19 @@ Next.js 16 differs from older versions: follow `AGENTS.md` and read `node_module
 - `src/lib/prices/adapters/`: `esimdata.ts`, `esimadvice.ts`, `pages/*` (one parser per site, pure + tested)
 - `src/lib/prices/` also: `freshness.ts`, `rules.ts` (holds, 5% disagreement), `fx.ts` (ECB rates, BigInt maths), `offers.ts` (merge sources per plan), `match.ts` (the one matching function + price grid)
 - `src/lib/refresh/`: `decide.ts` (pure batch decisions), `store.ts` (DB writes, one transaction per batch), `country.ts`, `run.ts` (resumable daily queue), `on-demand.ts`
-- `src/lib/db.ts` (server-only Postgres), `src/lib/data/offers.ts` (published offers for a country)
+- `src/lib/db.ts` (server-only Postgres), `src/lib/data/offers.ts` (published offers for a country), `src/lib/data/site.ts` (page reads; the country list is static)
+- `src/lib/site/`: pure page helpers: `format.ts` (money display), `choices.ts` (all country-page choices in the URL), `buy-link.ts` (deepest confirmed link), `country-search.ts`
+- `src/app/`: `/`, `/esim/[country]`, `/providers`, `/how-prices-work`, `/search` (no-JS form), `/api/refresh/[country]` (on-demand refresh, hourly per country); `src/components/` (grid, plan row, filters, refresh control)
+- Design: `docs/design-plan.md` (approved palette, type, states) is the reference for all UI; tokens live in `src/app/globals.css`
 - `supabase/migrations/`: SQL schema with RLS; `src/app/api/cron/refresh/route.ts` + `vercel.json` (daily cron)
 - `scripts/`: probe / buy-link check / live verify / report → `docs/coverage.md`; db migrate / seed / refresh / local
 - `tests/unit/` (Vitest) with small fixtures in `tests/fixtures/` (never production data); `db.test.ts` runs against in-process Postgres (PGlite)
+- `tests/e2e/` (Playwright, phone + desktop): needs `npm run build` and the database; external pages are stubbed (never load esimdata `/go/` links)
 
 ## Commands
 - `npm run dev`: local dev server
-- `npm run lint` / `npm run typecheck` / `npm test` (Vitest) / `npm run e2e` (Playwright)
+- `npm run lint` / `npm run typecheck` / `npm test` (Vitest) / `npm run e2e` (Playwright, after `npm run build`)
+- Local servers: ports 2366–3165 are reserved on this PC (Hyper-V); use `npx next start -p 4173 -H 127.0.0.1`
 - `npm run prices:probe`: run every price adapter for the Phase 1 countries; writes `docs/coverage.md`
 - `npm run prices:links`: check buy-link templates
 - `npm run prices:verify`: compare source prices with live provider pages
