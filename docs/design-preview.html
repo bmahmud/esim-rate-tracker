@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eSIM design preview</title>
+<meta name="claude:search" content="A design preview for an eSIM price comparison site. It shows the proposed colour palette, typefaces and the signature price grid for Japan in light and dark themes, styled like a printed fare table with a SIM-card clipped corner. Readers can tap grid cells to see the selected state.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EDF0EA,#0E171E);--raised:light-dark(#F8F9F6,#15212B);--ink:light-dark(#15212B,#E6EBE4);--pencil:light-dark(#4A5863,#9DAAB3);--rule:light-dark(#7D8A83,#5F7180);--hair:light-dark(#C9D0C8,#2A3944);--gold:light-dark(#D9A93A,#E2B54B);--route:light-dark(#1C5FA8,#7DB2EE);--stamp:light-dark(#B7321C,#F08468)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.light{color-scheme:light}.dark{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible Next",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:700}
+h2{font-size:22px;line-height:1.2;margin:0 0 16px}
+p{max-width:68ch;margin:0 0 12px}
+.note{color:var(--pencil);font-size:14px}
+.mono{font-family:"Atkinson Hyperlegible Mono",ui-monospace,monospace}
+.frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:24px;align-items:start}
+.frame{background:var(--bg);color:var(--ink);border:1px solid var(--hair);padding:20px 16px 24px;max-width:430px;width:100%;justify-self:center}
+.frame .cap{font-size:13px;color:var(--pencil);margin:0 0 14px;display:flex;justify-content:space-between}
+.country{font:800 44px/0.95 "Big Shoulders Display","Arial Narrow",sans-serif;letter-spacing:.01em;margin:0}
+.meta{font-size:14px;color:var(--pencil);margin:6px 0 12px}
+.again{font:inherit;font-size:15px;min-height:44px;padding:0 14px;background:transparent;color:var(--route);border:1px solid var(--rule);cursor:pointer}
+.sheet{margin-top:16px;background:var(--raised);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%);border-top:2px solid var(--ink)}
+table.grid{width:100%;border-collapse:collapse;table-layout:fixed}
+.grid th{font-weight:700;font-size:13px;text-align:right;padding:8px 6px;color:var(--ink)}
+.grid thead th{border-bottom:1px solid var(--rule)}
+.grid tbody th{text-align:left;width:60px;vertical-align:top;padding-top:12px;border-bottom:1px solid var(--hair)}
+.grid td{padding:0;border-bottom:1px solid var(--hair);border-left:1px solid var(--hair)}
+.cell{all:unset;box-sizing:border-box;display:block;width:100%;min-height:68px;padding:8px 6px 6px;text-align:right;cursor:pointer;position:relative}
+.cell:focus-visible{outline:3px solid var(--route);outline-offset:-3px}
+.cell:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.cell .pr{display:block;font:700 17px/1.2 "Atkinson Hyperlegible Mono",ui-monospace,monospace}
+.cell .pv,.cell .pl{display:block;font-size:12px;line-height:1.3;color:var(--pencil);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cell[aria-pressed=true] .pv,.cell[aria-pressed=true] .pl{color:var(--bg);opacity:.85}
+.cell[aria-pressed=true]::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--gold)}
+.cell.none{color:var(--pencil);font-size:13px;cursor:default;border:1px dashed var(--rule);margin:6px;width:calc(100% - 12px);min-height:56px;display:grid;place-items:center}
+.perf{height:10px;margin:14px 0 10px;background:radial-gradient(circle,var(--rule) 1.5px,transparent 2px) 0 50%/10px 10px repeat-x}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:4px}
+.lhead b{font-size:17px}
+.row{border-top:1px solid var(--hair);padding:12px 0 14px;position:relative}
+.row.stale{background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--pencil) 14%,transparent) 7px 8px)}
+.r1{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.r1 .pr{font:700 18px/1.2 "Atkinson Hyperlegible Mono",ui-monospace,monospace}
+.r2,.r3{font-size:14px;color:var(--pencil)}
+.tag{display:inline-block;background:var(--gold);color:#15212B;font-size:13px;font-weight:700;padding:1px 8px;margin-bottom:6px}
+.warn{color:var(--ink);font-size:14px;font-weight:700}
+.buy{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 14px;background:var(--route);color:var(--raised);font-weight:700;text-decoration:none;font-size:15px}
+.fine{font-size:13px;color:var(--pencil);margin-top:4px}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0;border-top:2px solid var(--ink)}
+.sw div{padding:14px 12px 16px;border-bottom:1px solid var(--hair)}
+.chip{display:flex;height:56px;margin-bottom:10px;border:1px solid var(--hair)}
+.chip span{flex:1}
+.sw b{display:block}
+.sw small{display:block;color:var(--pencil);font-size:13px;font-family:"Atkinson Hyperlegible Mono",ui-monospace,monospace}
+.type{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;border-top:2px solid var(--ink);padding-top:16px}
+.type .big{font-size:40px;line-height:1.1}
+@media(prefers-reduced-motion:no-preference){.cell .pr{transition:transform .12s}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>Fare table at the gate</h1>
+<p>A preview of the Phase 3 design plan. The grid is the one bold element, styled like a printed fare table with a SIM card's clipped corner. Everything around it is quiet text and rules. Tap a cell to see the selected state.</p>
+<p class="note">Real Japan prices from the project database (esimdata and Blue eSIM checks, 30–31 Dec 2026). This is a design preview, not the live site.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="frames">
+<div class="frame light" id="fl"></div>
+<div class="frame dark" id="fd"></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Colours</h2>
+<div class="sw" id="sw"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Type</h2>
+<div class="type">
+<div><div class="country" style="font-size:56px">JAPAN</div><small class="note">Big Shoulders Display 800: country name only, once per page</small></div>
+<div><div class="big mono">$5.49 $12.99 $65.00</div><small class="note">Atkinson Hyperlegible Mono: prices and figures, aligned by design</small></div>
+<div><div class="big" style="font-size:28px">Where are you going?</div><p class="note">Atkinson Hyperlegible Next: text and controls. Drawn for low-vision reading, so it holds up on a bright phone in an arrivals hall.</p></div>
+</div>
+</div></section>
+
+<script>
+{
+const cols=["1 day","5 days","10 days","30 days"];
+const rows=[
+ ["1 GB",[["1.99","Airhub","1 GB · 7 days"],["1.99","Airhub","1 GB · 7 days"],["2.50","RedteaGO","1 GB · 30 days"],["2.50","RedteaGO","1 GB · 30 days"]]],
+ ["5 GB",[["5.49","MobiMatter","5 GB · 15 days"],["5.49","MobiMatter","5 GB · 15 days"],["5.49","MobiMatter","5 GB · 15 days"],["5.99","MobiMatter","5 GB · 30 days"]]],
+ ["10 GB",[["5.50","RedteaGO","12 GB · 4 days"],["7.99","MobiMatter","10 GB · 30 days"],["7.99","MobiMatter","10 GB · 30 days"],["7.99","MobiMatter","10 GB · 30 days"]]],
+ ["Unlimited",[["3.29","Airhub","Unlimited · 1 day"],["6.99","MobiMatter","Unlimited · 5 days"],["12.99","MobiMatter","Unlimited · 10 days"],["65.00","Ubigi","Unlimited · 30 days"]]]
+];
+const list=[
+ {p:"MobiMatter",pr:"$5.49",d:"5 GB · 15 days · Covers your trip",x:"5G · Hotspot · $1.10/GB",t:"Checked 34 hours ago",low:1},
+ {p:"MobiMatter",pr:"$5.99",d:"5 GB · 30 days · Covers your trip",x:"5G · Hotspot · $1.20/GB",t:"Checked 34 hours ago"},
+ {p:"Airhub",pr:"$6.90",d:"7 GB · 30 days · Covers your trip",x:"Hotspot · $0.99/GB",t:"Checked 34 hours ago"},
+ {p:"Blue eSIM",pr:"about $7.55",sub:"€6.45",d:"5 GB · 30 days · Covers your trip",x:"$1.51/GB",t:"Checked 43 minutes ago"},
+ {p:"nadanada",pr:"$7.99",d:"5 GB · 30 days · Covers your trip",x:"$1.60/GB",t:"Checked 6 days ago",stale:1}
+];
+const sel=[1,2];
+const frame=(id,label)=>{
+ const head=`<tr><td></td>${cols.map(c=>`<th scope="col">${c}</th>`).join("")}</tr>`;
+ const body=rows.map(([r,cs],ri)=>`<tr><th scope="row">${r}</th>${cs.map(([pr,pv,pl],ci)=>`<td><button class="cell" data-r="${ri}" data-c="${ci}" aria-pressed="${ri===sel[0]&&ci===sel[1]}" aria-label="${r} for ${cols[ci]}: lowest $${pr}, ${pv}, ${pl}"><span class="pr">$${pr}</span><span class="pv">${pv}</span><span class="pl">${pl}</span></button></td>`).join("")}</tr>`).join("");
+ const items=list.map(o=>`<div class="row${o.stale?" stale":""}">${o.low?'<span class="tag">Lowest price</span>':""}<div class="r1"><span>${o.p}</span><span class="pr">${o.pr}${o.sub?` <small class="note">${o.sub}</small>`:""}</span></div><div class="r2">${o.d}</div><div class="r3">${o.x}</div>${o.stale?'<div class="warn">◷ May have changed · checked 6 days ago</div>':`<div class="r3">${o.t}</div>`}${o.low?`<a class="buy" href="#" onclick="return false">Buy on ${o.p} ↗</a><div class="fine">Final price is set on the provider's site.</div>`:""}</div>`).join("");
+ document.getElementById(id).innerHTML=`<p class="cap"><span>${label}</span><span>375 px phone</span></p><h3 class="country">JAPAN</h3><p class="meta">19 sources · checked 34 hours ago</p><button class="again">Check prices again</button><div class="sheet"><table class="grid"><caption class="note" style="text-align:left;padding:8px 6px 0;caption-side:bottom">Lowest eligible price for each size and trip length</caption><thead>${head}</thead><tbody>${body}</tbody></table></div><div class="perf"></div><div class="lhead"><b>5 GB · 10 days</b><span class="note">Sort: price</span></div>${items}`;
+};
+frame("fl","Light");frame("fd","Dark");
+document.addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;const f=b.closest(".frame");f.querySelectorAll(".cell").forEach(c=>c.setAttribute("aria-pressed",c===b));});
+const sw=[["Passport","Page and raised surfaces",["#EDF0EA","#F8F9F6","#0E171E","#15212B"]],["Ink","Text, selected cell",["#15212B","#E6EBE4"]],["Pencil","Secondary text and rules",["#4A5863","#7D8A83","#C9D0C8","#9DAAB3"]],["Contact gold","Lowest price, always with Ink text",["#D9A93A","#E2B54B"]],["Route blue","Links, buy buttons, focus",["#1C5FA8","#7DB2EE"]],["Stamp red","Disagreement, failure, errors",["#B7321C","#F08468"]]];
+document.getElementById("sw").innerHTML=sw.map(([n,u,c])=>`<div><div class="chip">${c.map(h=>`<span style="background:${h}"></span>`).join("")}</div><b>${n}</b><span class="note">${u}</span><small>${c.join(" ")}</small></div>`).join("");
+}
+</script>
+</body>
+</html>
