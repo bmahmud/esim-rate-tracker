@@ -11,8 +11,12 @@ Next.js 16 differs from older versions: follow `AGENTS.md` and read `node_module
 ## Layout
 - `src/lib/prices/`: money, parsing, Zod types, polite HTTP, robots check, countries, provider seed
 - `src/lib/prices/adapters/`: `esimdata.ts`, `esimadvice.ts`, `pages/*` (one parser per site, pure + tested)
-- `scripts/`: probe / buy-link check / live verify / report → `docs/coverage.md`
-- `tests/unit/` (Vitest) with small fixtures in `tests/fixtures/` (never production data)
+- `src/lib/prices/` also: `freshness.ts`, `rules.ts` (holds, 5% disagreement), `fx.ts` (ECB rates, BigInt maths), `offers.ts` (merge sources per plan), `match.ts` (the one matching function + price grid)
+- `src/lib/refresh/`: `decide.ts` (pure batch decisions), `store.ts` (DB writes, one transaction per batch), `country.ts`, `run.ts` (resumable daily queue), `on-demand.ts`
+- `src/lib/db.ts` (server-only Postgres), `src/lib/data/offers.ts` (published offers for a country)
+- `supabase/migrations/`: SQL schema with RLS; `src/app/api/cron/refresh/route.ts` + `vercel.json` (daily cron)
+- `scripts/`: probe / buy-link check / live verify / report → `docs/coverage.md`; db migrate / seed / refresh / local
+- `tests/unit/` (Vitest) with small fixtures in `tests/fixtures/` (never production data); `db.test.ts` runs against in-process Postgres (PGlite)
 
 ## Commands
 - `npm run dev`: local dev server
@@ -20,6 +24,11 @@ Next.js 16 differs from older versions: follow `AGENTS.md` and read `node_module
 - `npm run prices:probe`: run every price adapter for the Phase 1 countries; writes `docs/coverage.md`
 - `npm run prices:links`: check buy-link templates
 - `npm run prices:verify`: compare source prices with live provider pages
+- `npm run db:migrate` / `npm run db:seed` (`-- --update` to overwrite seed fields) / `npm run db:ping`: need `SUPABASE_DB_URL` (session pooler)
+- `npm run refresh -- JP AE` (countries now) / `-- --step` (one cron step) / `-- --all` (whole daily queue)
+- `npm run db:local`: throwaway in-memory Postgres on port 54329 for trying the above (set `SUPABASE_DB_URL` and `DB_POOL_MAX=1`)
+- `npm run countries:build`: regenerate `countries.data.ts` from the live source country lists
+- If Vitest fails at startup with "reading 'config'" or "failed to find the current suite", delete `node_modules/.vite` (stale cache)
 
 ## Price rules (non-negotiable)
 - Never invent, estimate, or write a price from memory. No sample prices in production data. Missing beats wrong.
@@ -28,6 +37,8 @@ Next.js 16 differs from older versions: follow `AGENTS.md` and read `node_module
 - Every price keeps its source, source URL, real check time, and raw text/payload. A failed refresh never re-dates old prices.
 - Freshness: ≤72 h normal; 72 h–7 d "May have changed" (not eligible for Lowest price); >7 d hidden.
 - Sources >5% apart → "Sources disagree", not eligible, goes to review.
+- Hold for review (don't publish): price ≤ 0, change > 40%, missing/changed currency, plan count per source × country falling by more than half.
+- `price_checks` is append-only history (a row per change, first sighting or hold); `current_prices` holds the latest confirmed check time and raw payload.
 - Don't mark a source as working unless it was compared with the live site. Owner-approved exceptions are flagged with `publishWithoutLiveCheck` in `providers.seed.ts` and labelled as not live-checked.
 
 ## Sources

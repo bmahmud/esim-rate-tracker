@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 
 /**
@@ -14,7 +15,10 @@ import path from "node:path";
 export const DEFAULT_UA =
   process.env.HTTP_USER_AGENT ?? "esim-rate-tracker/0.1 (+https://github.com/bmahmud/esim-rate-tracker)";
 
-const CACHE_DIR = path.join(process.cwd(), "data", "raw", "http-cache");
+// Local runs cache in data/raw (gitignored). On Vercel the project folder is read-only, so use /tmp.
+const CACHE_DIR =
+  process.env.HTTP_CACHE_DIR ??
+  (process.env.VERCEL ? path.join(os.tmpdir(), "http-cache") : path.join(process.cwd(), "data", "raw", "http-cache"));
 
 export type FetchOptions = {
   ttlMs?: number;
@@ -58,9 +62,14 @@ async function readCache(url: string): Promise<CacheEntry | null> {
   }
 }
 
+/** The cache is an optimisation: a failed write never fails the fetch. */
 async function writeCache(entry: CacheEntry) {
-  await mkdir(CACHE_DIR, { recursive: true });
-  await writeFile(cacheFile(entry.url), JSON.stringify(entry));
+  try {
+    await mkdir(CACHE_DIR, { recursive: true });
+    await writeFile(cacheFile(entry.url), JSON.stringify(entry));
+  } catch {
+    /* read-only or full disk: skip caching */
+  }
 }
 
 export async function politeFetch(url: string, opts: FetchOptions = {}): Promise<FetchResult> {

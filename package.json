@@ -14,16 +14,25 @@
     "prices:probe": "tsx scripts/probe-prices.ts",
     "prices:links": "tsx scripts/check-buy-links.ts",
     "prices:verify": "tsx scripts/verify-live.ts",
-    "prices:report": "tsx scripts/report-coverage.ts"
+    "prices:report": "tsx scripts/report-coverage.ts",
+    "db:ping": "tsx scripts/db-ping.ts",
+    "db:migrate": "tsx scripts/db-migrate.ts",
+    "db:seed": "tsx scripts/db-seed.ts",
+    "refresh": "tsx scripts/refresh.ts",
+    "countries:build": "tsx scripts/build-countries.ts",
+    "db:local": "tsx scripts/db-local.ts"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
     "next": "16.5.3",
+    "postgres": "^4.4.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-socket": "^0.3.5",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
