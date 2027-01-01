@@ -1,6 +1,6 @@
 # Design plan (Phase 3)
 
-Status: **waiting for owner approval**. Nothing in this plan has been built yet.
+Status: **approved by the owner on 1 Jan 2027**, with a warmer, brownish background. Site name: **eSIM Rate Tracker**.
 
 ## The idea: "fare table at the gate"
 
@@ -9,7 +9,7 @@ The person using this is standing in an arrivals hall, with one hand free, a wea
 So the site borrows from three printed things travellers already trust:
 
 - **The fare table** (rail and airline tariff sheets): ruled lines, aligned figures, nothing decorative inside the numbers. This is the price grid, and it is the one bold element on the page.
-- **The passport page**: a cool, faintly green-grey paper, with a small number of official marks on it. These are the background and the status marks.
+- **The paper ticket and passport page**: a warm, light brown ticket-stock paper (owner's choice), with a small number of official marks on it. These are the background and the status marks.
 - **The SIM card**: gold contacts and a clipped corner. Gold marks the lowest price. The clipped corner is the grid's outline.
 
 Everything around the grid stays quiet: plain text, rules instead of boxes, no cards, no gradients.
@@ -18,19 +18,19 @@ Everything around the grid stays quiet: plain text, rules instead of boxes, no c
 
 | Name | Light | Dark | Used for |
 |---|---|---|---|
-| **Passport** | `#EDF0EA` page, `#F8F9F6` raised | `#0E171E` page, `#15212B` raised ("Night") | Backgrounds |
-| **Ink** | `#15212B` | `#E6EBE4` | Text, selected grid cell (filled) |
-| **Pencil** | `#4A5863` text, `#7D8A83` control rules, `#C9D0C8` hairlines | `#9DAAB3` text, `#5F7180` control rules, `#2A3944` hairlines | Secondary text, table rules |
+| **Ticket stock** | `#E8E1D4` page, `#F4F0E8` raised | `#15120F` page, `#201C18` raised | Backgrounds |
+| **Ink** | `#15212B` | `#ECE6DC` | Text, selected grid cell (filled) |
+| **Pencil** | `#4F5660` text, `#857D70` control rules, `#D3CABB` hairlines | `#A9A39A` text, `#746B60` control rules, `#2E2822` hairlines | Secondary text, table rules |
 | **Contact gold** | `#D9A93A` | `#E2B54B` | Lowest price. Used only as a fill behind Ink text, never as text |
 | **Route blue** | `#1C5FA8` | `#7DB2EE` | Links, buy buttons, focus ring |
-| **Stamp red** | `#B7321C` | `#F08468` | "Sources disagree", failed source, errors |
+| **Stamp red** | `#A3262E` | `#F08A7E` | "Sources disagree", failed source, errors |
 
 Contrast, measured with the WCAG 2.2 formula (AA needs 4.5 for text and 3 for controls):
 
-- Ink on Passport is 14.2. Pencil text is 6.4 (light) and 7.6 (dark).
-- Route blue is 5.6 (light) and 8.2 (dark). Stamp red is 5.2 (light) and 7.1 (dark).
+- Ink on Ticket stock is 12.6 (light); text on the dark page is 15.0. Pencil text is 5.7 (light) and 7.5 (dark).
+- Route blue is 5.0 (light) and 8.4 (dark). Stamp red is 5.6 (light) and 7.7 (dark).
 - Ink on gold is 7.5. Control rules are 3.1 to 3.6.
-- Gold on Passport is only 1.9. That is why gold never carries meaning alone: the winning row also has an Ink "Lowest price" tag, and the selected cell is also Ink-filled.
+- Gold on Ticket stock is too low to read as text. That is why gold never carries meaning alone: the winning row also has an Ink "Lowest price" tag, and the selected cell is also Ink-filled.
 
 "May have changed" gets no colour of its own. It is shown with a diagonal hatch pattern, a clock mark and the words, so it works in greyscale and for colour-blind readers. The same applies to every state: each one has a word and a shape, and colour only adds to them.
 
@@ -55,7 +55,7 @@ All three are free Google Fonts, loaded with `next/font` (self-hosted, no layout
  │         │ Airhub  │ Airhub  │RedteaGO │RedteaGO│  provider: 12px Pencil
  │         │ 1GB·7d  │ 1GB·7d  │1GB·30d  │1GB·30d │  real plan size and days, always shown
  ├─────────┼─────────┼─────────┼─────────┼────────┤
- │ 5 GB    │  $5.49  │  $5.49  │▀▀▀▀▀▀▀▀▀│ $5.99  │  selected cell: Ink fill, Passport
+ │ 5 GB    │  $5.49  │  $5.49  │▀▀▀▀▀▀▀▀▀│ $5.99  │  selected cell: Ink fill, paper   
  │         │Mobimatt.│         │█ $5.49 █│        │  text, gold "contact strip" on top
  ├─────────┼─────────┼─────────┼─────────┼────────┤
  │ 10 GB   │  $5.50  │  $7.99  │  $7.99  │ $7.99  │
@@ -203,14 +203,17 @@ These are plain reading pages: one column, 68 characters wide, ruled lists. On P
 
 ## Critique of this plan (what could turn out generic, and what I changed)
 
-- **Navy and gold can look like a bank.** So the background is a cool passport green-grey, not white. Gold appears only on lowest-price tabs, a few per page, and the red is a stamp red, not a brand red.
+- **Navy and gold can look like a bank.** So the background is warm ticket stock, not white. Gold appears only on lowest-price tabs and the selected cell, and the red is a stamp red, not a brand red.
+- **A warm brown page is close to the spec's banned "cream with serif and terracotta".** It stays clear of it: there is no serif anywhere, the paper is a greyed kraft rather than cream, the red was moved from orange-red to crimson, and the main accent is a cool Route blue with cool navy Ink.
 - **"Airport" themes often turn into a black departure board with yellow type.** That is close to the spec's "black with neon" ban, so I dropped it. The board idea stays only in the split-flap price change and the condensed country name.
 - **Monospaced prices can look like code.** Atkinson Mono was drawn for reading, not code, and mono is used only for figures. Labels and names use the proportional face.
 - **A clipped corner and perforation could become a gimmick.** Each appears once per page, on the grid only.
 - **I checked the spec's banned list:** no indigo or purple, no rows of rounded stat cards, no capital mini labels, no cream, serif or terracotta, no black with neon, and no fade-up sections.
 - **Known risk:** Big Shoulders is condensed and strong. If it feels shouty in the build, I'll set the country name in Atkinson Next Bold instead. Screenshots at 375, 768 and 1440 px in both themes will decide.
 
-## What I need from you
+## Owner decisions (1 Jan 2027)
 
-1. Approve the direction, or tell me what to change (colours, fonts, the gold/clipped-corner idea, the split-flap motion).
-2. **The site name:** the plan uses "eSIM Rate Tracker" (the repo name). Your earlier version was "eSIM Rate Hub". Which one should it be?
+- Direction approved.
+- Background changed to a warm, light brown ticket stock (colours above).
+- Site name: **eSIM Rate Tracker**.
+- Confirmed scope (from the spec): visitors type or pick any country on the home page (combobox with aliases), and the owner adds, edits, pauses and removes providers in `/admin` (Phase 5) without code or a redeploy.

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#EDF0EA,#0E171E);--raised:light-dark(#F8F9F6,#15212B);--ink:light-dark(#15212B,#E6EBE4);--pencil:light-dark(#4A5863,#9DAAB3);--rule:light-dark(#7D8A83,#5F7180);--hair:light-dark(#C9D0C8,#2A3944);--gold:light-dark(#D9A93A,#E2B54B);--route:light-dark(#1C5FA8,#7DB2EE);--stamp:light-dark(#B7321C,#F08468)}
+:root{color-scheme:light dark;--bg:light-dark(#E8E1D4,#15120F);--raised:light-dark(#F4F0E8,#201C18);--ink:light-dark(#15212B,#ECE6DC);--pencil:light-dark(#4F5660,#A9A39A);--rule:light-dark(#857D70,#746B60);--hair:light-dark(#D3CABB,#2E2822);--gold:light-dark(#D9A93A,#E2B54B);--route:light-dark(#1C5FA8,#7DB2EE);--stamp:light-dark(#A3262E,#F08A7E)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 .light{color-scheme:light}.dark{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -68,7 +68,7 @@ table.grid{width:100%;border-collapse:collapse;table-layout:fixed}
 <body>
 <section class="band"><div class="wrap">
 <h1>Fare table at the gate</h1>
-<p>A preview of the Phase 3 design plan. The grid is the one bold element, styled like a printed fare table with a SIM card's clipped corner. Everything around it is quiet text and rules. Tap a cell to see the selected state.</p>
+<p>The approved Phase 3 design for eSIM Rate Tracker. The grid is the one bold element, styled like a printed fare table with a SIM card's clipped corner. Everything around it is quiet text and rules. Tap a cell to see the selected state.</p>
 <p class="note">Real Japan prices from the project database (esimdata and Blue eSIM checks, 30–31 Dec 2026). This is a design preview, not the live site.</p>
 </div></section>
 
@@ -118,7 +118,7 @@ const frame=(id,label)=>{
 };
 frame("fl","Light");frame("fd","Dark");
 document.addEventListener("click",e=>{const b=e.target.closest(".cell");if(!b)return;const f=b.closest(".frame");f.querySelectorAll(".cell").forEach(c=>c.setAttribute("aria-pressed",c===b));});
-const sw=[["Passport","Page and raised surfaces",["#EDF0EA","#F8F9F6","#0E171E","#15212B"]],["Ink","Text, selected cell",["#15212B","#E6EBE4"]],["Pencil","Secondary text and rules",["#4A5863","#7D8A83","#C9D0C8","#9DAAB3"]],["Contact gold","Lowest price, always with Ink text",["#D9A93A","#E2B54B"]],["Route blue","Links, buy buttons, focus",["#1C5FA8","#7DB2EE"]],["Stamp red","Disagreement, failure, errors",["#B7321C","#F08468"]]];
+const sw=[["Ticket stock","Page and raised surfaces",["#E8E1D4","#F4F0E8","#15120F","#201C18"]],["Ink","Text, selected cell",["#15212B","#ECE6DC"]],["Pencil","Secondary text and rules",["#4F5660","#857D70","#D3CABB","#A9A39A"]],["Contact gold","Lowest price, always with Ink text",["#D9A93A","#E2B54B"]],["Route blue","Links, buy buttons, focus",["#1C5FA8","#7DB2EE"]],["Stamp red","Disagreement, failure, errors",["#A3262E","#F08A7E"]]];
 document.getElementById("sw").innerHTML=sw.map(([n,u,c])=>`<div><div class="chip">${c.map(h=>`<span style="background:${h}"></span>`).join("")}</div><b>${n}</b><span class="note">${u}</span><small>${c.join(" ")}</small></div>`).join("");
 }
 </script>
