@@ -44,6 +44,29 @@ function startAuth() {
         });
         return;
       }
+      if (req.method === "POST" && url.pathname === "/auth/v1/verify") {
+        // Code "123456" for the owner's address, or link hashes e2e-owner-hash / e2e-other-hash.
+        let body = "";
+        req.on("data", (c) => (body += c));
+        req.on("end", () => {
+          const b = JSON.parse(body || "{}");
+          const sub =
+            b.token === "123456" && b.email === "owner@example.test" ? "e2e-owner-token"
+            : b.token_hash === "e2e-owner-hash" ? "e2e-owner-token"
+            : b.token_hash === "e2e-other-hash" ? "e2e-other-token"
+            : null;
+          if (!sub) return json(403, { code: 403, error_code: "otp_expired", msg: "Token has expired or is invalid" });
+          const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+          const exp = Math.floor(Date.now() / 1000) + 3600;
+          const email = USERS[sub];
+          json(200, {
+            access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub, exp, aud: "authenticated", role: "authenticated" })}.e2e`,
+            refresh_token: "e2e-refresh", token_type: "bearer", expires_in: 3600, expires_at: exp,
+            user: { id: `id-${email}`, aud: "authenticated", role: "authenticated", email, app_metadata: { provider: "email" }, user_metadata: {}, created_at: "2027-01-01T00:00:00Z" },
+          });
+        });
+        return;
+      }
       if (req.method === "POST" && url.pathname === "/auth/v1/logout") {
         res.writeHead(204).end();
         return;

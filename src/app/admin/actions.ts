@@ -51,12 +51,60 @@ async function guarded(fn: () => Promise<ActionResult>): Promise<ActionResult> {
 // Sign in / out
 // ---------------------------------------------------------------------------
 
+/** Supabase's reason for a failed sign-in, for the server log only (never shown, never the token). */
+function logAuthFailure(where: string, error: { message?: string; code?: string; status?: number } | null) {
+  console.error(`admin sign-in failed (${where}):`, error?.code ?? "", error?.status ?? "", error?.message ?? "no user");
+}
+
+/** After a code or link is accepted: keep the session only for the owner. */
+async function finishSignIn(supabase: Awaited<ReturnType<typeof supabaseForRequest>>, email: string | undefined | null): Promise<ActionResult> {
+  if (!isAllowedAdmin(email)) {
+    await supabase.auth.signOut();
+    return fail("That account can't use admin.");
+  }
+  redirect("/admin");
+}
+
+/** The 6-digit code from the sign-in email. Works in any browser, and mail scanners can't use it up. */
+export async function verifyEmailCode(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const problem = adminSetupProblem();
+  if (problem) return fail(`Sign-in isn't set up: ${problem}`);
+  const email = str(fd, "email").trim().toLowerCase();
+  const token = str(fd, "code").replace(/\s+/g, "");
+  if (!/^\d{6,10}$/.test(token)) return fail("Enter the code from the email (numbers only).");
+  // Only the owner's address is ever sent a code, so don't even ask Supabase for anyone else.
+  if (!isAllowedAdmin(email)) return fail("That code didn't work. Ask for a new email and use the newest code.");
+  const supabase = await supabaseForRequest();
+  const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+  if (error || !data.user) {
+    logAuthFailure("code", error);
+    return fail("That code didn't work. Ask for a new email and use the newest code.");
+  }
+  return finishSignIn(supabase, data.user.email);
+}
+
+/** The emailed link opens a page with a button; only pressing it signs in (link scanners only open pages). */
+export async function confirmEmailLink(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  const problem = adminSetupProblem();
+  if (problem) return fail(`Sign-in isn't set up: ${problem}`);
+  const tokenHash = str(fd, "token_hash");
+  const type = str(fd, "type");
+  if (!tokenHash || !["email", "magiclink"].includes(type)) return fail("That link is incomplete. Ask for a new email.");
+  const supabase = await supabaseForRequest();
+  const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as "email" | "magiclink" });
+  if (error || !data.user) {
+    logAuthFailure("link", error);
+    return fail("That link has expired or was already used. Ask for a new email, or type the code from it.");
+  }
+  return finishSignIn(supabase, data.user.email);
+}
+
 export async function sendMagicLink(_prev: ActionResult | null, fd: FormData): Promise<ActionResult> {
   const problem = adminSetupProblem();
   if (problem) return fail(`Sign-in isn't set up: ${problem}`);
   const email = str(fd, "email").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("Enter an email address.");
-  const sent: ActionResult = { ok: true, message: "If that address may sign in, a link is on its way. Open it in this browser." };
+  const sent: ActionResult = { ok: true, message: "If that address may sign in, an email is on its way. Type the code from it below, or open its link." };
   // Same answer either way, so the page doesn't reveal which address is the owner's.
   if (!isAllowedAdmin(email, configuredAdminEmail())) return sent;
   const h = await headers();

@@ -27,15 +27,46 @@ test.describe("admin access", () => {
 
   test("the sign-in form answers the same for any address and only emails the owner", async ({ page, request }) => {
     await page.goto("/admin/login");
-    await page.getByLabel("Email").fill("someone@example.test");
-    await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-    await expect(page.getByRole("status")).toContainText("If that address may sign in");
-    await page.getByLabel("Email").fill("OWNER@example.test");
-    await page.getByRole("button", { name: "Email me a sign-in link" }).click();
+    await page.getByLabel("Email", { exact: true }).fill("someone@example.test");
+    await page.getByRole("button", { name: "Email me a sign-in code" }).click();
+    await expect(page.getByRole("status").first()).toContainText("If that address may sign in");
+    await page.getByLabel("Email", { exact: true }).fill("OWNER@example.test");
+    await page.getByRole("button", { name: "Email me a sign-in code" }).click();
     const sentTo = async (): Promise<string[]> => (await request.get(`${AUTH}/__e2e/otp`)).json();
     await expect.poll(sentTo).toContain("owner@example.test");
-    await expect(page.getByRole("status")).toContainText("If that address may sign in");
+    await expect(page.getByRole("status").first()).toContainText("If that address may sign in");
     expect(await sentTo()).not.toContain("someone@example.test");
+  });
+
+  test("the owner signs in with the emailed code; a wrong code is refused", async ({ page }) => {
+    await page.goto("/admin/login");
+    await page.getByLabel("Email", { exact: true }).fill("owner@example.test");
+    await page.getByRole("button", { name: "Email me a sign-in code" }).click();
+    await page.getByLabel("Code from the email").fill("000000");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByText("That code didn't work.")).toBeVisible();
+    await page.getByLabel("Code from the email").fill("123 456");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.getByRole("heading", { name: "Sites", level: 1 })).toBeVisible();
+  });
+
+  test("the emailed link signs in only when the button is pressed, and only the owner", async ({ page, context }) => {
+    await page.goto("/admin/auth/confirm?token_hash=e2e-owner-hash&type=email");
+    expect((await context.cookies()).some((c) => c.name.startsWith("sb-"))).toBe(false); // opening it did nothing
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+
+    await context.clearCookies();
+    await page.goto("/admin/auth/confirm?token_hash=e2e-other-hash&type=email");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByText("That account can't use admin.")).toBeVisible();
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/admin\/login$/);
+
+    await page.goto("/admin/auth/confirm?token_hash=used-up&type=email");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByText(/expired or was already used/)).toBeVisible();
   });
 
   test("a signed-in account that isn't the owner can't use admin", async ({ page, context, request }) => {

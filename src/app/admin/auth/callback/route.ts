@@ -24,7 +24,14 @@ export async function GET(request: Request) {
       ? await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
       : { data: { user: null }, error: new Error("missing code") };
 
-  if (error || !data.user) return to("/admin/login?error=link");
+  if (error || !data.user) {
+    // Supabase may also send its own reason back (e.g. error_code=otp_expired when a mail scanner used the link first).
+    console.error(
+      "admin sign-in failed (callback):",
+      url.searchParams.get("error_code") ?? "", (error as { code?: string } | null)?.code ?? "", error?.message ?? "no user",
+    );
+    return to("/admin/login?error=link");
+  }
   if (!isAllowedAdmin(data.user.email)) {
     await supabase.auth.signOut();
     return to("/admin/login?error=not-allowed");
